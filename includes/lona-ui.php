@@ -209,8 +209,8 @@ $lonaBrand = [
 
 /* Cabecera */
 .lona-head {
-  flex:0 0 128px;
-  height:128px;
+  flex:0 0 136px;
+  height:136px;
   padding:0 64px;
   background:linear-gradient(90deg, rgba(176,138,71,.18) 0%, rgba(176,138,71,0) 25%, rgba(176,138,71,0) 75%, rgba(176,138,71,.18) 100%), var(--marino);
   display:flex;
@@ -219,7 +219,7 @@ $lonaBrand = [
   gap:24px;
 }
 .lona-logo { display:flex; align-items:center; flex:none; }
-.lona-logo-img { display:block; height:92px; width:auto; max-width:520px; object-fit:contain; }
+.lona-logo-img { display:block; height:110px; width:auto; max-width:520px; object-fit:contain; }
 
 /* Cuerpo */
 .lona-body {
@@ -306,20 +306,24 @@ $lonaBrand = [
 .lona--dark .lona-ring { border-color: rgba(193,163,103,.35); }
 
 .lona-photo-fade { position:absolute; inset:0; display:none; pointer-events:none; }
-.lona--classic .lona-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,42%); grid-template-rows:minmax(0,1fr); }
-.lona--classic .lona-photo { grid-column:1 / -1; grid-row:1; padding:0; min-height:0; }
-.lona--classic .lona-photo-inner { border-radius:0; }
+.lona-logo-overlay { display:none; }
+.lona--classic .lona-head { display:none; }
+.lona--classic .lona-body { display:grid; grid-template-columns:minmax(0,45%) minmax(0,55%); grid-template-rows:minmax(0,1fr); background:#fff; }
+.lona--classic .lona-photo { grid-column:2; grid-row:1; padding:40px 64px 40px 24px; min-height:0; }
+.lona--classic .lona-photo-inner { border-radius:20px; border:4px solid rgba(176,138,71,.35); box-shadow:0 16px 40px rgba(16,38,59,.12); }
 .lona--classic .lona-photo-shade { display:none; }
-.lona--classic .lona-photo-fade { display:block; background:linear-gradient(90deg, rgba(247,244,237,0) 15%, rgba(247,244,237,.15) 40%, rgba(247,244,237,.78) 62%, rgba(247,244,237,.95) 78%, var(--crema) 100%); }
-.lona--classic .lona-info--classic { grid-column:2; grid-row:1; z-index:2; padding:calc(56px * var(--info-scale)) 64px calc(56px * var(--info-scale)) 48px; gap:calc(24px * var(--info-scale)); display:flex; flex-direction:column; justify-content:center; overflow:visible; background:transparent; }
+.lona--classic .lona-photo-fade { display:block; inset:0 auto 0 0; width:72px; background:linear-gradient(90deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,0) 100%); }
+.lona--classic .lona-info--classic { grid-column:1; grid-row:1; z-index:2; padding:calc(56px * var(--info-scale)) 40px calc(56px * var(--info-scale)) 64px; gap:calc(24px * var(--info-scale)); display:flex; flex-direction:column; justify-content:center; overflow:visible; background:transparent; }
+.lona--classic .lona-logo-overlay { display:flex; position:absolute; top:40px; left:64px; z-index:3; }
+.lona--classic .lona-logo-overlay-img { height:110px; width:auto; display:block; }
 .lona--classic .lona-operation { color:var(--texto); font-size:calc(96px * var(--info-scale)); line-height:.92; }
 .lona--classic .lona-operation em { color:var(--dorado); }
 .lona--classic .lona-location { font-size:calc(52px * var(--info-scale)); }
 .lona--classic .lona-location.is-long { font-size:calc(44px * var(--info-scale)); }
 
 /* Cuadrada / vertical */
-.lona.is-vertical .lona-head { flex:0 0 192px; height:192px; padding:0 80px; }
-.lona.is-vertical .lona-logo-img { height:124px; }
+.lona.is-vertical .lona-head { flex:0 0 200px; height:200px; padding:0 80px; }
+.lona.is-vertical .lona-logo-img { height:148px; }
 .lona.is-vertical .lona-body { grid-template-columns:1fr; grid-template-rows:minmax(0,48fr) minmax(0,52fr); }
 .lona.is-vertical .lona-ring--lg { right:-180px; bottom:16%; }
 .lona.is-vertical .lona-ring--sm { right:-90px; bottom:8%; }
@@ -342,11 +346,13 @@ $lonaBrand = [
 .lona.is-vertical .lona-wa-badge .lona-wa-icon { width:34px; height:34px; }
 
 /* Classic: ajustes por formato */
-.lona--classic.is-vertical .lona-body { grid-template-columns:minmax(0,1fr) minmax(0,46%); grid-template-rows:minmax(0,1fr); }
-.lona--classic.is-vertical .lona-photo { padding:0; }
-.lona--classic.is-vertical .lona-photo-inner { border-radius:0; }
-.lona--classic.is-vertical .lona-photo-fade { background:linear-gradient(90deg, rgba(247,244,237,0) 10%, rgba(247,244,237,.2) 35%, rgba(247,244,237,.82) 58%, rgba(247,244,237,.96) 75%, var(--crema) 100%); }
-.lona--classic.is-vertical .lona-info--classic { padding:calc(72px * var(--info-scale)) 80px calc(72px * var(--info-scale)) 40px; gap:calc(32px * var(--info-scale)); }
+.lona--classic.is-vertical .lona-body { grid-template-columns:1fr; grid-template-rows:minmax(0,58fr) minmax(0,42fr); }
+.lona--classic.is-vertical .lona-photo { grid-column:1; grid-row:1; padding:48px 80px 24px; }
+.lona--classic.is-vertical .lona-photo-inner { border-radius:20px; }
+.lona--classic.is-vertical .lona-photo-fade { inset:0 auto 0 0; width:80px; background:linear-gradient(90deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,0) 100%); }
+.lona--classic.is-vertical .lona-info--classic { grid-column:1; grid-row:2; padding:calc(40px * var(--info-scale)) 80px calc(56px * var(--info-scale)); gap:calc(24px * var(--info-scale)); justify-content:flex-start; }
+.lona--classic.is-vertical .lona-logo-overlay { top:36px; left:80px; padding:0; background:none; backdrop-filter:none; border-radius:0; }
+.lona--classic.is-vertical .lona-logo-overlay-img { height:132px; }
 .lona--classic.is-vertical .lona-operation { font-size:calc(120px * var(--info-scale)); }
 .lona--classic.is-vertical .lona-location { font-size:calc(64px * var(--info-scale)); }
 .lona--classic.is-vertical .lona-location.is-long { font-size:calc(54px * var(--info-scale)); }
@@ -543,6 +549,7 @@ function lonaRender(p) {
     if (lonaTemplate === 'classic') {
         body = '<main class="lona-body">' +
             '<div class="lona-photo"><div class="lona-photo-inner">' + photoHtml + '<div class="lona-photo-shade"></div><div class="lona-photo-fade"></div></div></div>' +
+            '<div class="lona-logo-overlay"><img class="lona-logo-overlay-img" src="../assets/images/logo.png" alt="' + lonaEscape(lonaBrand.name) + '" crossorigin="anonymous"></div>' +
             '<section class="lona-info lona-info--classic">' +
                 '<p class="lona-operation">' + opHtml + '</p>' +
                 '<h2 class="lona-location' + (loc.length > 28 ? ' is-long' : '') + '">' + locHtml + '</h2>' +
