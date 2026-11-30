@@ -60,7 +60,7 @@ include __DIR__ . '/includes/header.php';
 ?>
 
 <?php if ($flash): ?>
-<div class="alert alert-success alert-dismissible fade show border-0 rounded-3 py-2 small" style="background:#d1fae5;color:#065f46;" role="alert">
+<div class="alert alert-success-modern alert-dismissible fade show py-2 small" role="alert">
 <i class="bi bi-check-circle-fill me-1"></i> <?php echo htmlspecialchars($flash); ?>
 <button type="button" class="btn-close py-2" data-bs-dismiss="alert" style="font-size:.7rem;"></button>
 </div>
@@ -69,7 +69,7 @@ include __DIR__ . '/includes/header.php';
 <!-- Header -->
 <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
 <div>
-<h2 class="fw-bold mb-1" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.4rem;">Propiedades</h2>
+<h2 class="page-title mb-1">Propiedades</h2>
 <p class="text-muted small mb-0"><?php echo $filtered; ?> de <?php echo $totalAll; ?> propiedad(es)</p>
 </div>
 <div class="d-flex gap-2">
@@ -79,12 +79,12 @@ include __DIR__ . '/includes/header.php';
 </div>
 
 <!-- Filters -->
-<form method="get" class="d-flex flex-wrap align-items-end gap-3 mb-4 p-3 bg-white rounded-3" style="box-shadow:var(--shadow-card);">
+<form method="get" class="d-flex flex-wrap align-items-end gap-3 mb-4 p-3 rounded-3 admin-surface-card admin-filter-bar">
 <div class="flex-grow-1" style="min-width:180px;">
 <label class="form-label small fw-semibold text-muted mb-1" for="search">Buscar ubicación</label>
 <div class="input-group input-group-sm">
-<span class="input-group-text border-0" style="background:#f8fafc;"><i class="bi bi-search text-muted"></i></span>
-<input class="form-control form-control-sm border-0" style="background:#f8fafc;" id="search" name="search" type="text" value="<?php echo htmlspecialchars($search); ?>" placeholder="Polanco, Los Cabos...">
+<span class="input-group-text"><i class="bi bi-search text-muted"></i></span>
+<input class="form-control form-control-sm" id="search" name="search" type="text" value="<?php echo htmlspecialchars($search); ?>" placeholder="Polanco, Los Cabos...">
 </div>
 </div>
 <div style="min-width:130px;">
@@ -143,9 +143,9 @@ include __DIR__ . '/includes/header.php';
 
 <?php foreach ($properties as $p): ?>
 <div class="col-12 col-sm-6 col-xl-4">
-<div class="card border-0 h-100" style="border-radius:var(--radius);box-shadow:var(--shadow-card);transition:var(--transition);overflow:hidden;">
+<div class="card border-0 h-100 admin-surface-card" style="border-radius:var(--admin-radius);box-shadow:var(--admin-shadow);transition:var(--admin-transition);overflow:hidden;">
 <!-- Image -->
-<div class="position-relative" style="height:200px;overflow:hidden;background:#f0f2f5;">
+<div class="position-relative" style="height:200px;overflow:hidden;background:var(--admin-surface-alt);">
 <?php if ($p['img']): ?>
 <img src="<?php echo strpos($p['img'], 'uploads/') === 0 ? '/bardial/' . $p['img'] : htmlspecialchars($p['img']); ?>" alt="<?php echo htmlspecialchars($p['location']); ?>" class="w-100 h-100" style="object-fit:cover;transition:transform .3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
 <?php else: ?>
@@ -166,7 +166,7 @@ include __DIR__ . '/includes/header.php';
 <?php if (!empty($p['type']) || !empty($p['city'])): ?>
 <div class="small text-muted mb-2"><?php echo htmlspecialchars($p['type'] ?? ''); ?><?php echo (!empty($p['type']) && !empty($p['city'])) ? ' · ' : ''; ?><?php echo htmlspecialchars($p['city'] ?? ''); ?></div>
 <?php endif; ?>
-<div class="fw-bold mb-2" style="color:var(--gold);font-size:1.05rem;"><?php echo htmlspecialchars($p['price']); ?></div>
+<div class="fw-bold mb-2" style="color:var(--admin-gold-strong);font-size:1.05rem;"><?php echo htmlspecialchars($p['price']); ?></div>
 <div class="d-flex gap-3 small text-muted">
 <span><i class="bi bi-house me-1"></i><?php echo $p['bed']; ?> dorm</span>
 <span><i class="bi bi-droplet me-1"></i><?php echo $p['bath']; ?> baños</span>
@@ -174,7 +174,7 @@ include __DIR__ . '/includes/header.php';
 </div>
 </div>
 <!-- Footer -->
-<div class="card-footer bg-white border-0 px-3 pb-3 pt-0 d-flex gap-2">
+<div class="card-footer border-0 px-3 pb-3 pt-0 d-flex gap-2" style="background:var(--admin-surface);">
 <button type="button" class="btn btn-outline-modern btn-sm" title="Ver lona para impresión" aria-label="Ver lona para impresión" data-bs-toggle="modal" data-bs-target="#lonaModal" data-open-lona data-id="<?php echo (int)$p['id']; ?>"><i class="bi bi-aspect-ratio me-1"></i>Lona</button>
 <button type="button" class="btn btn-outline-modern btn-sm" title="Ver código QR" aria-label="Ver código QR" data-bs-toggle="modal" data-bs-target="#qrModal" data-url="<?php echo htmlspecialchars(propertyAbsoluteUrl((int)$p['id'])); ?>" data-title="<?php echo htmlspecialchars($p['location']); ?>" data-id="<?php echo (int)$p['id']; ?>"><i class="bi bi-qr-code-scan me-1"></i>QR</button>
 <a href="edit.php?id=<?php echo $p['id']; ?>" class="btn btn-gold btn-sm flex-fill"><i class="bi bi-pencil me-1"></i> Editar</a>
@@ -198,19 +198,19 @@ include __DIR__ . '/includes/header.php';
 <!-- QR Modal -->
 <div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
 <div class="modal-dialog modal-dialog-centered">
-<div class="modal-content" style="border-radius:var(--radius);overflow:hidden;">
-<div class="modal-header" style="border-bottom:1px solid rgba(0,0,0,.04);">
-<h5 class="modal-title" id="qrModalLabel" style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;"><i class="bi bi-qr-code-scan me-2" style="color:var(--gold);"></i>Código QR</h5>
+<div class="modal-content" style="border-radius:var(--admin-radius);overflow:hidden;">
+<div class="modal-header" style="border-bottom:1px solid var(--admin-border-soft);">
+<h5 class="modal-title" id="qrModalLabel" style="font-family:var(--font-display);font-weight:500;font-size:1.2rem;"><i class="bi bi-qr-code-scan me-2" style="color:var(--admin-gold);"></i>Código QR</h5>
 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
 </div>
 <div class="modal-body text-center p-4">
-<div class="mx-auto d-inline-block p-3" style="background:#fff;border:1px solid #e5e7eb;border-radius:var(--radius-sm);">
+<div class="mx-auto d-inline-block p-3" style="background:#fff;border:1px solid var(--admin-border);border-radius:var(--admin-radius-sm);">
 <canvas id="qrCanvas" width="260" height="260"></canvas>
 </div>
 <p id="qrTitle" class="fw-semibold mt-3 mb-1" style="font-size:.95rem;"></p>
 <p id="qrUrl" class="small text-muted mb-0" style="word-break:break-all;"></p>
 </div>
-<div class="modal-footer justify-content-center" style="border-top:1px solid rgba(0,0,0,.04);">
+<div class="modal-footer justify-content-center" style="border-top:1px solid var(--admin-border-soft);">
 <a id="qrDownload" class="btn btn-gold" href="#" download><i class="bi bi-download me-1"></i> Descargar QR</a>
 <button type="button" class="btn btn-outline-modern" data-bs-dismiss="modal">Cerrar</button>
 </div>
@@ -239,7 +239,7 @@ document.addEventListener('DOMContentLoaded', function() {
             width: 260,
             margin: 1,
             errorCorrectionLevel: 'H',
-            color: { dark: '#081C27FF', light: '#FFFFFFFF' }
+            color: { dark: '#10263BFF', light: '#FFFFFFFF' }
         }, function(err) {
             if (err) { console.error(err); return; }
             dl.setAttribute('href', canvas.toDataURL('image/png'));

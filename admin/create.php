@@ -103,13 +103,13 @@ include __DIR__ . '/includes/header.php';
 
 <div class="card form-card">
 <div class="card-header d-flex align-items-center gap-2">
-<i class="bi bi-plus-circle" style="color:var(--gold);font-size:1.1rem;"></i>
+<i class="bi bi-plus-circle" style="color:var(--admin-gold);font-size:1.1rem;"></i>
 <h5 class="mb-0">Nueva propiedad</h5>
 </div>
 <div class="card-body p-4">
 
 <?php if ($error): ?>
-<div class="alert alert-danger border-0 rounded-3 py-2 small" style="background:#fef2f2;color:#991b1b;">
+<div class="alert alert-danger-modern py-2 small">
 <i class="bi bi-exclamation-circle me-1"></i> <?php echo htmlspecialchars($error); ?>
 </div>
 <?php endif; ?>
@@ -246,7 +246,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     img.style.height = '72px';
                     img.style.objectFit = 'cover';
                     img.style.borderRadius = '8px';
-                    img.style.border = '1px solid #e5e7eb';
+                    img.style.border = '1px solid var(--admin-border)';
                     preview.appendChild(img);
                 };
                 reader.readAsDataURL(file);

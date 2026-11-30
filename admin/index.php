@@ -22,7 +22,7 @@ include __DIR__ . '/includes/header.php';
 ?>
 
 <?php if ($flash): ?>
-<div class="alert alert-success alert-dismissible fade show border-0 rounded-3 py-2 small" style="background:#d1fae5;color:#065f46;" role="alert">
+<div class="alert alert-success-modern alert-dismissible fade show py-2 small" role="alert">
 <i class="bi bi-check-circle-fill me-1"></i> <?php echo htmlspecialchars($flash); ?>
 <button type="button" class="btn-close py-2" data-bs-dismiss="alert" style="font-size:.7rem;"></button>
 </div>
@@ -31,7 +31,7 @@ include __DIR__ . '/includes/header.php';
 <!-- Welcome -->
 <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
 <div>
-<h2 class="fw-bold mb-1" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.4rem;">Bienvenido</h2>
+<h2 class="page-title mb-1">Bienvenido</h2>
 <p class="text-muted small mb-0">Resumen general del portafolio de propiedades</p>
 </div>
 <a href="create.php" class="btn btn-gold btn-sm px-4" title="Añadir propiedad" aria-label="Añadir propiedad"><i class="bi bi-plus-lg me-1"></i> Añadir propiedad</a>
@@ -44,7 +44,7 @@ include __DIR__ . '/includes/header.php';
 <div class="card stat-card">
 <div class="card-body p-4">
 <div class="d-flex align-items-start gap-3">
-<div class="icon-wrap" style="background:#eff6ff;"><i class="bi bi-building" style="color:#2563eb;"></i></div>
+<div class="icon-wrap" style="background:rgba(59,130,246,.12);"><i class="bi bi-building" style="color:#3b82f6;"></i></div>
 <div class="flex-grow-1 min-w-0">
 <div class="stat-value"><?php echo $total; ?></div>
 <div class="stat-label">Total propiedades</div>
@@ -58,7 +58,7 @@ include __DIR__ . '/includes/header.php';
 <div class="card stat-card">
 <div class="card-body p-4">
 <div class="d-flex align-items-start gap-3">
-<div class="icon-wrap" style="background:#ecfdf5;"><i class="bi bi-check-circle" style="color:#059669;"></i></div>
+<div class="icon-wrap" style="background:rgba(16,185,129,.12);"><i class="bi bi-check-circle" style="color:#10b981;"></i></div>
 <div class="flex-grow-1 min-w-0">
 <div class="stat-value"><?php echo $available; ?></div>
 <div class="stat-label">Disponibles</div>
@@ -72,7 +72,7 @@ include __DIR__ . '/includes/header.php';
 <div class="card stat-card">
 <div class="card-body p-4">
 <div class="d-flex align-items-start gap-3">
-<div class="icon-wrap" style="background:#fef2f2;"><i class="bi bi-x-circle" style="color:#dc2626;"></i></div>
+<div class="icon-wrap" style="background:rgba(239,68,68,.12);"><i class="bi bi-x-circle" style="color:#ef4444;"></i></div>
 <div class="flex-grow-1 min-w-0">
 <div class="stat-value"><?php echo $sold; ?></div>
 <div class="stat-label">Vendidas</div>
@@ -141,18 +141,18 @@ include __DIR__ . '/includes/header.php';
 </div>
 <div class="card-body">
 <div class="d-flex flex-column gap-3">
-<div class="d-flex justify-content-between align-items-center pb-3" style="border-bottom:1px solid #f1f3f5;">
+<div class="d-flex justify-content-between align-items-center pb-3" style="border-bottom:1px solid var(--admin-border-soft);">
 <span class="text-muted small">Precio promedio</span>
 <span class="fw-bold"><?php echo number_format($avgPrice, 0, ',', '.'); ?> MXN</span>
 </div>
-<div class="d-flex justify-content-between align-items-center pb-3" style="border-bottom:1px solid #f1f3f5;">
+<div class="d-flex justify-content-between align-items-center pb-3" style="border-bottom:1px solid var(--admin-border-soft);">
 <span class="text-muted small">Tasa de disponibilidad</span>
 <span class="fw-bold"><?php echo $total > 0 ? round(($available / $total) * 100) : 0; ?>%</span>
 </div>
 
 </div>
 </div>
-<div class="card-footer bg-white border-0 pt-0 pb-3 px-3">
+<div class="card-footer border-0 pt-0 pb-3 px-3" style="background:var(--admin-surface);">
 <a href="properties.php" class="btn btn-gold w-100 btn-sm" title="Gestionar propiedades" aria-label="Gestionar propiedades"><i class="bi bi-building me-1"></i> Gestionar propiedades</a>
 </div>
 </div>

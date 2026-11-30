@@ -114,7 +114,7 @@ include __DIR__ . '/includes/header.php';
 <div class="card form-card">
 <div class="card-header d-flex align-items-center justify-content-between gap-2">
 <div class="d-flex align-items-center gap-2">
-<i class="bi bi-pencil" style="color:var(--gold);font-size:1.1rem;"></i>
+<i class="bi bi-pencil" style="color:var(--admin-gold);font-size:1.1rem;"></i>
 <h5 class="mb-0">Editando: <?php echo htmlspecialchars($property['location']); ?></h5>
 </div>
 <a href="index.php" class="btn btn-outline-modern btn-sm"><i class="bi bi-arrow-left me-1"></i> Volver</a>
@@ -122,12 +122,12 @@ include __DIR__ . '/includes/header.php';
 <div class="card-body p-4">
 
 <?php if ($error): ?>
-<div class="alert alert-danger border-0 rounded-3 py-2 small" style="background:#fef2f2;color:#991b1b;">
+<div class="alert alert-danger-modern py-2 small">
 <i class="bi bi-exclamation-circle me-1"></i> <?php echo htmlspecialchars($error); ?>
 </div>
 <?php endif; ?>
 <?php if ($success): ?>
-<div class="alert alert-success border-0 rounded-3 py-2 small" style="background:#d1fae5;color:#065f46;">
+<div class="alert alert-success-modern py-2 small">
 <i class="bi bi-check-circle-fill me-1"></i> <?php echo htmlspecialchars($success); ?>
 </div>
 <?php endif; ?>
@@ -273,7 +273,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     img.style.height = '72px';
                     img.style.objectFit = 'cover';
                     img.style.borderRadius = '8px';
-                    img.style.border = '1px solid #e5e7eb';
+                    img.style.border = '1px solid var(--admin-border)';
                     preview.appendChild(img);
                 };
                 reader.readAsDataURL(file);

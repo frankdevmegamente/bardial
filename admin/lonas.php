@@ -22,7 +22,7 @@ include __DIR__ . '/includes/header.php';
 ?>
 
 <?php if ($flash): ?>
-<div class="alert alert-success alert-dismissible fade show border-0 rounded-3 py-2 small" style="background:#d1fae5;color:#065f46;" role="alert">
+<div class="alert alert-success-modern alert-dismissible fade show py-2 small" role="alert">
 <i class="bi bi-check-circle-fill me-1"></i> <?php echo htmlspecialchars($flash); ?>
 <button type="button" class="btn-close py-2" data-bs-dismiss="alert" style="font-size:.7rem;"></button>
 </div>
@@ -30,18 +30,18 @@ include __DIR__ . '/includes/header.php';
 
 <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
 <div>
-<h2 class="fw-bold mb-1" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.4rem;">Lonas para impresión</h2>
+<h2 class="page-title mb-1">Lonas para impresión</h2>
 <p class="text-muted small mb-0"><?php echo $filtered; ?> de <?php echo $totalAll; ?> propiedad(es)</p>
 </div>
 <a href="properties.php" class="btn btn-outline-modern btn-sm" title="Ver propiedades" aria-label="Ver propiedades"><i class="bi bi-building me-1"></i> Ver propiedades</a>
 </div>
 
-<form method="get" class="d-flex flex-wrap align-items-end gap-3 mb-4 p-3 bg-white rounded-3" style="box-shadow:var(--shadow-card);">
+<form method="get" class="d-flex flex-wrap align-items-end gap-3 mb-4 p-3 rounded-3 admin-surface-card admin-filter-bar">
 <div class="flex-grow-1" style="min-width:180px;">
 <label class="form-label small fw-semibold text-muted mb-1" for="search">Buscar ubicación</label>
 <div class="input-group input-group-sm">
-<span class="input-group-text border-0" style="background:#f8fafc;"><i class="bi bi-search text-muted"></i></span>
-<input class="form-control form-control-sm border-0" style="background:#f8fafc;" id="search" name="search" type="text" value="<?php echo htmlspecialchars($search); ?>" placeholder="Polanco, Los Cabos...">
+<span class="input-group-text"><i class="bi bi-search text-muted"></i></span>
+<input class="form-control form-control-sm" id="search" name="search" type="text" value="<?php echo htmlspecialchars($search); ?>" placeholder="Polanco, Los Cabos...">
 </div>
 </div>
 <div class="d-flex gap-2">

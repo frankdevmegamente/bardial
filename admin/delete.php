@@ -35,8 +35,8 @@ include __DIR__ . '/includes/header.php';
 <div class="col-12 col-md-7 col-lg-5">
 
 <div class="confirm-card border border-danger" style="border-width:2px !important;">
-<div class="card-header bg-white text-center py-4" style="border-bottom:1px solid rgba(0,0,0,.04);">
-<div class="mx-auto mb-3" style="width:64px;height:64px;border-radius:50%;background:#fef2f2;display:flex;align-items:center;justify-content:center;">
+<div class="card-header text-center py-4" style="background:var(--admin-surface);border-bottom:1px solid var(--admin-border-soft);">
+<div class="mx-auto mb-3" style="width:64px;height:64px;border-radius:50%;background:rgba(220,38,38,.1);display:flex;align-items:center;justify-content:center;">
 <i class="bi bi-exclamation-triangle fs-3" style="color:#dc2626;"></i>
 </div>
 <h5 class="mb-1">¿Eliminar propiedad?</h5>
@@ -45,7 +45,7 @@ include __DIR__ . '/includes/header.php';
 <div class="card-body text-center py-4">
 
 <?php if (!empty($error)): ?>
-<div class="alert alert-danger border-0 rounded-3 py-2 small" style="background:#fef2f2;color:#991b1b;"><?php echo htmlspecialchars($error); ?></div>
+<div class="alert alert-danger-modern py-2 small"><?php echo htmlspecialchars($error); ?></div>
 <?php endif; ?>
 
 <p class="fw-semibold mb-1" style="font-size:1.05rem;"><?php echo htmlspecialchars($property['location']); ?></p>

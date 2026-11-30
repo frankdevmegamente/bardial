@@ -22,7 +22,7 @@ include __DIR__ . '/includes/header.php';
 ?>
 
 <?php if ($flash): ?>
-<div class="alert alert-success alert-dismissible fade show border-0 rounded-3 py-2 small" style="background:#d1fae5;color:#065f46;" role="alert">
+<div class="alert alert-success-modern alert-dismissible fade show py-2 small" role="alert">
 <i class="bi bi-check-circle-fill me-1"></i> <?php echo htmlspecialchars($flash); ?>
 <button type="button" class="btn-close py-2" data-bs-dismiss="alert" style="font-size:.7rem;"></button>
 </div>
@@ -30,18 +30,18 @@ include __DIR__ . '/includes/header.php';
 
 <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
 <div>
-<h2 class="fw-bold mb-1" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.4rem;">Códigos QR</h2>
+<h2 class="page-title mb-1">Códigos QR</h2>
 <p class="text-muted small mb-0"><?php echo $filtered; ?> de <?php echo $totalAll; ?> propiedad(es)</p>
 </div>
 <a href="properties.php" class="btn btn-outline-modern btn-sm" title="Ver propiedades" aria-label="Ver propiedades"><i class="bi bi-building me-1"></i> Ver propiedades</a>
 </div>
 
-<form method="get" class="d-flex flex-wrap align-items-end gap-3 mb-4 p-3 bg-white rounded-3" style="box-shadow:var(--shadow-card);">
+<form method="get" class="d-flex flex-wrap align-items-end gap-3 mb-4 p-3 rounded-3 admin-surface-card admin-filter-bar">
 <div class="flex-grow-1" style="min-width:180px;">
 <label class="form-label small fw-semibold text-muted mb-1" for="search">Buscar ubicación</label>
 <div class="input-group input-group-sm">
-<span class="input-group-text border-0" style="background:#f8fafc;"><i class="bi bi-search text-muted"></i></span>
-<input class="form-control form-control-sm border-0" style="background:#f8fafc;" id="search" name="search" type="text" value="<?php echo htmlspecialchars($search); ?>" placeholder="Polanco, Los Cabos...">
+<span class="input-group-text"><i class="bi bi-search text-muted"></i></span>
+<input class="form-control form-control-sm" id="search" name="search" type="text" value="<?php echo htmlspecialchars($search); ?>" placeholder="Polanco, Los Cabos...">
 </div>
 </div>
 <div class="d-flex gap-2">
@@ -108,19 +108,19 @@ include __DIR__ . '/includes/header.php';
 <!-- QR Modal -->
 <div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
 <div class="modal-dialog modal-dialog-centered">
-<div class="modal-content" style="border-radius:var(--radius);overflow:hidden;">
-<div class="modal-header" style="border-bottom:1px solid rgba(0,0,0,.04);">
-<h5 class="modal-title" id="qrModalLabel" style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;"><i class="bi bi-qr-code-scan me-2" style="color:var(--gold);"></i>Código QR</h5>
+<div class="modal-content" style="border-radius:var(--admin-radius);overflow:hidden;">
+<div class="modal-header" style="border-bottom:1px solid var(--admin-border-soft);">
+<h5 class="modal-title" id="qrModalLabel" style="font-family:var(--font-display);font-weight:500;font-size:1.2rem;"><i class="bi bi-qr-code-scan me-2" style="color:var(--admin-gold);"></i>Código QR</h5>
 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
 </div>
 <div class="modal-body text-center p-4">
-<div class="mx-auto d-inline-block p-3" style="background:#fff;border:1px solid #e5e7eb;border-radius:var(--radius-sm);">
+<div class="mx-auto d-inline-block p-3" style="background:#fff;border:1px solid var(--admin-border);border-radius:var(--admin-radius-sm);">
 <canvas id="qrCanvas" width="260" height="260"></canvas>
 </div>
 <p id="qrTitle" class="fw-semibold mt-3 mb-1" style="font-size:.95rem;"></p>
 <p id="qrUrl" class="small text-muted mb-0" style="word-break:break-all;"></p>
 </div>
-<div class="modal-footer justify-content-center" style="border-top:1px solid rgba(0,0,0,.04);">
+<div class="modal-footer justify-content-center" style="border-top:1px solid var(--admin-border-soft);">
 <a id="qrDownload" class="btn btn-gold" href="#" download><i class="bi bi-download me-1"></i> Descargar QR</a>
 <button type="button" class="btn btn-outline-modern" data-bs-dismiss="modal">Cerrar</button>
 </div>
@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded', function() {
             width: 260,
             margin: 1,
             errorCorrectionLevel: 'H',
-            color: { dark: '#081C27FF', light: '#FFFFFFFF' }
+            color: { dark: '#10263BFF', light: '#FFFFFFFF' }
         }, function(err) {
             if (err) { console.error(err); return; }
             dl.setAttribute('href', canvas.toDataURL('image/png'));

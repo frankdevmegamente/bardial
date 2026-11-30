@@ -80,6 +80,14 @@ $lonaBrand = [
 </select>
 </div>
 <div>
+<label class="form-label small fw-semibold text-muted mb-1" for="lonaTemplate">Plantilla</label>
+<select id="lonaTemplate" class="form-select form-select-sm" style="min-width:150px;">
+<option value="standard">Estándar</option>
+<option value="dark">Dark Luxury</option>
+<option value="classic">Classic Sign</option>
+</select>
+</div>
+<div>
 <label class="form-label small fw-semibold text-muted mb-1" for="lonaWidth">Ancho</label>
 <input id="lonaWidth" type="number" class="form-control form-control-sm" value="300" min="1" max="1000" step="0.1" style="width:96px;">
 </div>
@@ -204,25 +212,14 @@ $lonaBrand = [
   flex:0 0 128px;
   height:128px;
   padding:0 64px;
-  background:var(--marino);
+  background:linear-gradient(90deg, rgba(176,138,71,.18) 0%, rgba(176,138,71,0) 25%, rgba(176,138,71,0) 75%, rgba(176,138,71,.18) 100%), var(--marino);
   display:flex;
   align-items:center;
-  justify-content:space-between;
+  justify-content:center;
   gap:24px;
 }
 .lona-logo { display:flex; align-items:center; flex:none; }
-.lona-logo-img { display:block; height:72px; width:auto; max-width:420px; object-fit:contain; }
-.lona-top {
-  font-family:'Playfair Display',serif;
-  font-size:84px;
-  font-weight:500;
-  line-height:1;
-  letter-spacing:-.035em;
-  color:var(--crema);
-  white-space:nowrap;
-}
-.lona-top em { font-style:italic; color:var(--dorado-claro); }
-.lona-top.is-long { font-size:64px; }
+.lona-logo-img { display:block; height:92px; width:auto; max-width:520px; object-fit:contain; }
 
 /* Cuerpo */
 .lona-body {
@@ -255,88 +252,107 @@ $lonaBrand = [
 }
 .lona-info {
   position:relative; z-index:1;
-  padding:calc(56px * var(--info-scale)) calc(64px * var(--info-scale)) calc(44px * var(--info-scale)) calc(60px * var(--info-scale));
-  display:flex; flex-direction:column; gap:calc(26px * var(--info-scale));
+  padding:calc(64px * var(--info-scale)) calc(64px * var(--info-scale)) calc(56px * var(--info-scale)) calc(60px * var(--info-scale));
+  display:flex; flex-direction:column; justify-content:center; gap:calc(28px * var(--info-scale));
   min-width:0; min-height:0; overflow:hidden;
 }
 .lona-info > * { flex-shrink:0; }
-.lona-heading { display:flex; flex-direction:column; gap:calc(18px * var(--info-scale)); min-width:0; }
-.lona-eyebrow {
-  margin:0; display:flex; align-items:center; gap:calc(14px * var(--info-scale));
-  font-size:calc(20px * var(--info-scale)); font-weight:600; letter-spacing:.26em;
-  text-transform:uppercase; color:var(--dorado-eyebrow);
+.lona-operation {
+  margin:0;
+  font-family:'Playfair Display',serif;
+  font-size:calc(110px * var(--info-scale)); font-weight:500; line-height:.9; letter-spacing:-.04em;
+  color:var(--texto);
 }
-.lona-eyebrow i { display:block; width:calc(44px * var(--info-scale)); height:2px; background:var(--dorado-linea); flex:none; }
+.lona-operation em { font-style:italic; color:var(--dorado); }
 .lona-location {
   margin:0;
   font-family:'Playfair Display',serif;
-  font-size:calc(76px * var(--info-scale)); font-weight:500; line-height:.95; letter-spacing:-.04em;
+  font-size:calc(56px * var(--info-scale)); font-weight:500; line-height:1; letter-spacing:-.03em;
   color:var(--texto);
 }
 .lona-location em { font-style:italic; color:var(--dorado); }
-.lona-location.is-long { font-size:calc(64px * var(--info-scale)); }
-.lona-price {
-  margin:0;
-  font-family:'Playfair Display',serif;
-  font-size:calc(44px * var(--info-scale)); font-weight:500; line-height:1; letter-spacing:-.02em;
-  color:var(--dorado-eyebrow);
-}
-.lona-stats { display:grid; border-top:2px solid var(--divisor); border-bottom:2px solid var(--divisor); }
-.lona-stats[data-count="1"] { grid-template-columns:1fr; }
-.lona-stats[data-count="2"] { grid-template-columns:repeat(2,1fr); }
-.lona-stats[data-count="3"] { grid-template-columns:repeat(3,1fr); }
-.lona-stat { text-align:center; padding:calc(20px * var(--info-scale)) 0 calc(18px * var(--info-scale)); }
-.lona-stat + .lona-stat { border-left:2px solid var(--divisor); }
-.lona-stat b { display:block; font-family:'Playfair Display',serif; font-size:calc(62px * var(--info-scale)); font-weight:500; line-height:1; color:var(--texto); }
-.lona-stat span { display:block; margin-top:calc(8px * var(--info-scale)); font-size:calc(15px * var(--info-scale)); font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:var(--gris); }
-.lona-amenities { display:flex; flex-direction:column; gap:calc(14px * var(--info-scale)); min-height:0; }
-.lona-amenities p { margin:0; font-size:calc(15px * var(--info-scale)); font-weight:600; letter-spacing:.26em; color:var(--dorado-eyebrow); }
-.lona-amenities ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:calc(10px * var(--info-scale)); max-height:none; overflow:hidden; }
-.lona-amenities li {
-  border:2px solid var(--dorado); border-radius:999px;
-  padding:calc(8px * var(--info-scale)) calc(20px * var(--info-scale));
-  font-size:calc(19px * var(--info-scale)); font-weight:500;
-  color:var(--texto); background:transparent; white-space:nowrap;
-}
+.lona-location.is-long { font-size:calc(48px * var(--info-scale)); }
 
 /* Pie */
 .lona-foot {
   flex:0 0 170px; height:170px;
   padding:0 64px;
-  background:var(--marino);
+  background:linear-gradient(90deg, rgba(176,138,71,.18) 0%, rgba(176,138,71,0) 25%, rgba(176,138,71,0) 75%, rgba(176,138,71,.18) 100%), var(--marino);
   border-top:2px solid rgba(176,138,71,.35);
-  display:flex; align-items:center; justify-content:space-between; gap:26px;
+  display:flex; align-items:center; justify-content:space-between; gap:32px;
 }
-.lona-foot-left { display:flex; flex-direction:column; gap:12px; min-width:0; }
-.lona-foot-logo { display:block; height:40px; width:auto; max-width:260px; object-fit:contain; }
-.lona-foot-slogan { font-family:'Playfair Display',serif; font-style:italic; font-size:38px; font-weight:500; line-height:1.1; letter-spacing:-.02em; color:var(--crema); }
-.lona-foot-contact { font-size:22px; font-weight:400; color:#e9edf0; }
-.lona-foot-right { display:flex; align-items:center; gap:26px; flex:none; }
-.lona-qr-note { width:230px; font-size:15px; font-weight:600; letter-spacing:.18em; line-height:1.55; color:var(--arena); text-align:right; }
-.lona-qr-box { width:128px; height:128px; padding:10px; background:#ffffff; border-radius:6px; display:flex; align-items:center; justify-content:center; }
+.lona-qr-group { display:flex; align-items:center; gap:16px; }
+.lona-qr-note { width:200px; font-size:14px; font-weight:600; letter-spacing:.18em; line-height:1.55; color:var(--arena); text-align:right; }
+.lona-qr-note--left { text-align:left; }
+.lona-qr-box { width:128px; height:128px; padding:10px; background:#ffffff; border-radius:6px; display:flex; align-items:center; justify-content:center; flex:none; }
 .lona-qr { width:108px; height:108px; display:block; }
+.lona-qr-box--wa { position:relative; }
+.lona-wa-badge {
+  position:absolute; right:6px; bottom:6px;
+  width:34px; height:34px; border-radius:50%;
+  background:#fff; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.18);
+}
+.lona-wa-badge .lona-wa-icon { width:28px; height:28px; display:block; }
+
+/* Plantillas */
+.lona--dark { background: var(--marino); }
+.lona--dark .lona-body { background: var(--marino); }
+.lona--dark .lona-operation { color: var(--dorado-claro); }
+.lona--dark .lona-operation em { color: var(--crema); }
+.lona--dark .lona-location { color: var(--crema); }
+.lona--dark .lona-location em { color: var(--dorado-claro); }
+.lona--dark .lona-photo-inner { border-radius: 24px; border: 4px solid rgba(176,138,71,.4); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.lona--dark .lona-ring { border-color: rgba(193,163,103,.35); }
+
+.lona-photo-fade { position:absolute; inset:0; display:none; pointer-events:none; }
+.lona--classic .lona-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,42%); grid-template-rows:minmax(0,1fr); }
+.lona--classic .lona-photo { grid-column:1 / -1; grid-row:1; padding:0; min-height:0; }
+.lona--classic .lona-photo-inner { border-radius:0; }
+.lona--classic .lona-photo-shade { display:none; }
+.lona--classic .lona-photo-fade { display:block; background:linear-gradient(90deg, rgba(247,244,237,0) 15%, rgba(247,244,237,.15) 40%, rgba(247,244,237,.78) 62%, rgba(247,244,237,.95) 78%, var(--crema) 100%); }
+.lona--classic .lona-info--classic { grid-column:2; grid-row:1; z-index:2; padding:calc(56px * var(--info-scale)) 64px calc(56px * var(--info-scale)) 48px; gap:calc(24px * var(--info-scale)); display:flex; flex-direction:column; justify-content:center; overflow:visible; background:transparent; }
+.lona--classic .lona-operation { color:var(--texto); font-size:calc(96px * var(--info-scale)); line-height:.92; }
+.lona--classic .lona-operation em { color:var(--dorado); }
+.lona--classic .lona-location { font-size:calc(52px * var(--info-scale)); }
+.lona--classic .lona-location.is-long { font-size:calc(44px * var(--info-scale)); }
 
 /* Cuadrada / vertical */
+.lona.is-vertical .lona-head { flex:0 0 192px; height:192px; padding:0 80px; }
+.lona.is-vertical .lona-logo-img { height:124px; }
 .lona.is-vertical .lona-body { grid-template-columns:1fr; grid-template-rows:minmax(0,48fr) minmax(0,52fr); }
 .lona.is-vertical .lona-ring--lg { right:-180px; bottom:16%; }
 .lona.is-vertical .lona-ring--sm { right:-90px; bottom:8%; }
-.lona.is-vertical .lona-photo { padding:40px 96px 24px; }
+.lona.is-vertical .lona-photo { padding:48px 96px 32px; }
 .lona.is-vertical .lona-photo-inner { border-radius:45% 45% 20px 20px / 45% 45% 20px 20px; }
 .lona.is-vertical .lona-info {
-  padding:calc(56px * var(--info-scale)) calc(96px * var(--info-scale)) calc(60px * var(--info-scale));
-  gap:calc(18px * var(--info-scale));
-  justify-content:space-between;
+  padding:calc(72px * var(--info-scale)) calc(96px * var(--info-scale)) calc(72px * var(--info-scale));
+  gap:calc(32px * var(--info-scale));
+  justify-content:center;
 }
-.lona.is-vertical .lona-heading { gap:calc(14px * var(--info-scale)); }
+.lona.is-vertical .lona-operation { font-size:calc(140px * var(--info-scale)); }
 .lona.is-vertical .lona-location { font-size:calc(72px * var(--info-scale)); }
-.lona.is-vertical .lona-location.is-long { font-size:calc(64px * var(--info-scale)); }
-.lona.is-vertical .lona-stat b { font-size:calc(56px * var(--info-scale)); }
-.lona.is-vertical .lona-amenities p { font-size:calc(17px * var(--info-scale)); }
-.lona.is-vertical .lona-amenities li { font-size:calc(23px * var(--info-scale)); padding:calc(9px * var(--info-scale)) calc(24px * var(--info-scale)); }
-.lona.is-tall .lona-amenities p { font-size:calc(19px * var(--info-scale)); }
-.lona.is-tall .lona-amenities li { font-size:calc(28px * var(--info-scale)); padding:calc(11px * var(--info-scale)) calc(28px * var(--info-scale)); }
-/* El pie cabe en una sola fila a 1500 px: se conservan las medidas base. */
-.lona.is-vertical .lona-foot { padding:0 64px; gap:26px; }
+.lona.is-vertical .lona-location.is-long { font-size:calc(60px * var(--info-scale)); }
+.lona.is-vertical .lona-foot { flex:0 0 255px; height:255px; padding:0 80px; gap:36px; }
+.lona.is-vertical .lona-qr-group { gap:20px; }
+.lona.is-vertical .lona-qr-note { width:240px; font-size:17px; }
+.lona.is-vertical .lona-qr-box { width:160px; height:160px; padding:12px; }
+.lona.is-vertical .lona-qr { width:136px; height:136px; }
+.lona.is-vertical .lona-wa-badge { width:42px; height:42px; right:8px; bottom:8px; }
+.lona.is-vertical .lona-wa-badge .lona-wa-icon { width:34px; height:34px; }
+
+/* Classic: ajustes por formato */
+.lona--classic.is-vertical .lona-body { grid-template-columns:minmax(0,1fr) minmax(0,46%); grid-template-rows:minmax(0,1fr); }
+.lona--classic.is-vertical .lona-photo { padding:0; }
+.lona--classic.is-vertical .lona-photo-inner { border-radius:0; }
+.lona--classic.is-vertical .lona-photo-fade { background:linear-gradient(90deg, rgba(247,244,237,0) 10%, rgba(247,244,237,.2) 35%, rgba(247,244,237,.82) 58%, rgba(247,244,237,.96) 75%, var(--crema) 100%); }
+.lona--classic.is-vertical .lona-info--classic { padding:calc(72px * var(--info-scale)) 80px calc(72px * var(--info-scale)) 40px; gap:calc(32px * var(--info-scale)); }
+.lona--classic.is-vertical .lona-operation { font-size:calc(120px * var(--info-scale)); }
+.lona--classic.is-vertical .lona-location { font-size:calc(64px * var(--info-scale)); }
+.lona--classic.is-vertical .lona-location.is-long { font-size:calc(54px * var(--info-scale)); }
+
+/* Dark Luxury vertical: rectángulo */
+.lona--dark.is-vertical .lona-photo-inner { border-radius:0; }
 </style>
 
 <script src="../assets/vendor/qrcode.min.js"></script>
@@ -346,6 +362,7 @@ var lonaProps = <?php echo json_encode($lonaProps); ?>;
 var lonaBrand = <?php echo json_encode($lonaBrand); ?>;
 var lonaCurrentId = null;
 var lonaTopText = 'En Venta';
+var lonaTemplate = 'standard';
 var lonaBaseW = 1500;
 var lonaBaseH = 1000;
 
@@ -358,6 +375,15 @@ function lonaEscape(s) {
 function lonaFind(id) {
     for (var i = 0; i < lonaProps.length; i++) { if (lonaProps[i].id === id) return lonaProps[i]; }
     return null;
+}
+
+function lonaTemplateKey(id) { return 'bardial-lona-template-' + id; }
+function lonaGetTemplate(id) {
+    try { var v = localStorage.getItem(lonaTemplateKey(id)); if (v === 'dark' || v === 'classic' || v === 'standard') return v; } catch (e) {}
+    return 'standard';
+}
+function lonaSetTemplate(id, tpl) {
+    try { localStorage.setItem(lonaTemplateKey(id), tpl); } catch (e) {}
 }
 
 function lonaToCm(val, unit) {
@@ -475,9 +501,11 @@ function lonaRender(p) {
     var ratio = lonaBaseW / lonaBaseH;
     c.classList.toggle('is-vertical', ratio < 1.15);
     c.classList.toggle('is-tall', ratio < 0.9);
+    c.classList.remove('lona--standard', 'lona--dark', 'lona--classic');
+    c.classList.add('lona--' + lonaTemplate);
 
-    var top = lonaSplitTop(lonaTopText);
-    var topHtml = (top.rest ? lonaEscape(top.rest) + ' ' : '') + '<em>' + lonaEscape(top.last) + '</em>';
+    var op = lonaSplitTop(lonaTopText);
+    var opHtml = (op.rest ? lonaEscape(op.rest) + ' ' : '') + '<em>' + lonaEscape(op.last) + '</em>';
 
     var loc = String(p.location || '');
     var comma = loc.indexOf(',');
@@ -485,71 +513,66 @@ function lonaRender(p) {
     var locSecond = comma >= 0 ? loc.slice(comma + 1).trim() : '';
     var locHtml = lonaEscape(locFirst) + (locSecond ? '<br><em>' + lonaEscape(locSecond) + '</em>' : '');
 
-    var stats = [];
-    if (p.bed > 0) stats.push({ num: p.bed, label: 'Recámaras' });
-    if (p.bath > 0) stats.push({ num: p.bath, label: 'Baños' });
-    if (p.sqm > 0) stats.push({ num: p.sqm, label: 'm²' });
-    var statsHtml = '';
-    if (stats.length) {
-        statsHtml = '<div class="lona-stats" data-count="' + stats.length + '">';
-        for (var si = 0; si < stats.length; si++) {
-            statsHtml += '<div class="lona-stat"><b>' + lonaEscape(stats[si].num) + '</b><span>' + lonaEscape(stats[si].label) + '</span></div>';
-        }
-        statsHtml += '</div>';
-    }
-
-    var amenities = (p.services || []).slice(0, 8);
-    var amenitiesHtml = '';
-    if (amenities.length) {
-        amenitiesHtml = '<div class="lona-amenities"><p>Amenidades</p><ul>';
-        for (var ai = 0; ai < amenities.length; ai++) {
-            amenitiesHtml += '<li>' + lonaEscape(amenities[ai]) + '</li>';
-        }
-        amenitiesHtml += '</ul></div>';
-    }
-
     var photoHtml = p.img
         ? '<img src="' + lonaEscape(p.img) + '" alt="' + lonaEscape('Foto de la propiedad en ' + p.location) + '" crossorigin="anonymous">'
         : '<span class="lona-photo-placeholder">FOTO DE LA PROPIEDAD</span>';
 
-    c.innerHTML =
-        '<header class="lona-head">' +
-            '<div class="lona-logo">' +
-                '<img class="lona-logo-img" src="../assets/images/logo-curvas-01.png" alt="' + lonaEscape(lonaBrand.name) + '" crossorigin="anonymous">' +
-            '</div>' +
-            '<div class="lona-top' + (top.count > 2 ? ' is-long' : '') + '">' + topHtml + '</div>' +
-        '</header>' +
-        '<main class="lona-body">' +
-            '<div class="lona-rings"><i class="lona-ring lona-ring--lg"></i><i class="lona-ring lona-ring--sm"></i></div>' +
-            '<div class="lona-photo"><div class="lona-photo-inner">' + photoHtml + '<div class="lona-photo-shade"></div></div></div>' +
-            '<section class="lona-info">' +
-                '<div class="lona-heading"><p class="lona-eyebrow"><i></i>' + lonaEscape(p.category) + '</p>' +
-                '<h2 class="lona-location' + (loc.length > 28 ? ' is-long' : '') + '">' + locHtml + '</h2></div>' +
-                (p.price ? '<p class="lona-price">' + lonaEscape(p.price) + '</p>' : '') +
-                statsHtml + amenitiesHtml +
-            '</section>' +
-        '</main>' +
+    var waSvg = '<svg class="lona-wa-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        + '<path d="M16 3C9.373 3 4 8.149 4 14.5c0 2.52.86 4.84 2.31 6.74L4.8 27.5l6.49-1.47A12.4 12.4 0 0 0 16 26c6.627 0 12-5.149 12-11.5S22.627 3 16 3Z" fill="#25D366"/>'
+        + '<path d="M12.45 9.8c-.24-.53-.49-.54-.72-.55h-.61c-.21 0-.56.08-.85.39-.29.31-1.11 1.08-1.11 2.64s1.14 3.06 1.3 3.27c.16.21 2.2 3.51 5.43 4.79 2.68 1.06 3.23.85 3.81.8.58-.05 1.87-.76 2.13-1.5.26-.74.26-1.37.18-1.5-.08-.13-.29-.21-.61-.37-.32-.16-1.87-.92-2.16-1.03-.29-.1-.5-.16-.72.16-.21.32-.82 1.03-1.01 1.24-.19.21-.37.24-.69.08-.32-.16-1.34-.49-2.56-1.57-.95-.84-1.59-1.88-1.77-2.19-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.55.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.7-1.74-.98-2.37Z" fill="#fff"/>'
+        + '</svg>';
+
+    var qrFooter =
         '<footer class="lona-foot">' +
-            '<div class="lona-foot-left">' +
-                '<img class="lona-foot-logo" src="../assets/images/logo-curvas-01.png" alt="' + lonaEscape(lonaBrand.name) + ' Inmobiliaria" crossorigin="anonymous">' +
-                '<div class="lona-foot-slogan">' + lonaEscape(lonaBrand.slogan) + '</div>' +
-                '<div class="lona-foot-contact">' + lonaEscape(lonaBrand.phone) + ' &middot; ' + lonaEscape(lonaBrand.email) + '</div>' +
-            '</div>' +
-            '<div class="lona-foot-right">' +
-                '<div class="lona-qr-note">ESCANEA PARA VER LOS DETALLES DE ESTA PROPIEDAD</div>' +
+            '<div class="lona-qr-group">' +
                 '<div class="lona-qr-box"><img class="lona-qr" id="lonaQr" src="" alt="Código QR de la propiedad" aria-label="Código QR con los detalles de ' + lonaEscape(p.location) + '" crossorigin="anonymous"></div>' +
+                '<div class="lona-qr-note lona-qr-note--left">ESCANEA PARA VER LOS DETALLES DE ESTA PROPIEDAD</div>' +
+            '</div>' +
+            '<div class="lona-qr-group">' +
+                '<div class="lona-qr-note">ESCRÍBENOS POR WHATSAPP</div>' +
+                '<div class="lona-qr-box lona-qr-box--wa">' +
+                    '<img class="lona-qr" id="lonaQrWa" src="" alt="Código QR de WhatsApp" crossorigin="anonymous">' +
+                    '<span class="lona-wa-badge">' + waSvg + '</span>' +
+                '</div>' +
             '</div>' +
         '</footer>';
 
+    var header = '<header class="lona-head"><div class="lona-logo"><img class="lona-logo-img" src="../assets/images/logo-curvas-01.png" alt="' + lonaEscape(lonaBrand.name) + '" crossorigin="anonymous"></div></header>';
+
+    var body = '';
+    if (lonaTemplate === 'classic') {
+        body = '<main class="lona-body">' +
+            '<div class="lona-photo"><div class="lona-photo-inner">' + photoHtml + '<div class="lona-photo-shade"></div><div class="lona-photo-fade"></div></div></div>' +
+            '<section class="lona-info lona-info--classic">' +
+                '<p class="lona-operation">' + opHtml + '</p>' +
+                '<h2 class="lona-location' + (loc.length > 28 ? ' is-long' : '') + '">' + locHtml + '</h2>' +
+            '</section>' +
+        '</main>';
+    } else {
+        body = '<main class="lona-body">' +
+            '<div class="lona-rings"><i class="lona-ring lona-ring--lg"></i><i class="lona-ring lona-ring--sm"></i></div>' +
+            '<div class="lona-photo"><div class="lona-photo-inner">' + photoHtml + '<div class="lona-photo-shade"></div></div></div>' +
+            '<section class="lona-info">' +
+                '<p class="lona-operation">' + opHtml + '</p>' +
+                '<h2 class="lona-location' + (loc.length > 28 ? ' is-long' : '') + '">' + locHtml + '</h2>' +
+            '</section>' +
+        '</main>';
+    }
+
+    c.innerHTML = header + body + qrFooter;
+
     var qrImg = document.getElementById('lonaQr');
     if (qrImg && window.QRCode) {
-        QRCode.toDataURL(p.url, {
-            width: 324,
-            margin: 2,
-            errorCorrectionLevel: 'H',
-            color: { dark: '#091d30ff', light: '#ffffffff' }
-        }, function (err, url) {
+        QRCode.toDataURL(p.url, { width: 324, margin: 2, errorCorrectionLevel: 'H', color: { dark: '#091d30ff', light: '#ffffffff' } }, function (err, url) {
             if (!err && url) qrImg.src = url;
+        });
+    }
+    var qrWa = document.getElementById('lonaQrWa');
+    if (qrWa && window.QRCode) {
+        var waPhone = String(lonaBrand.phone || '').replace(/\D/g, '');
+        var waUrl = waPhone ? 'https://wa.me/' + waPhone : 'https://wa.me/';
+        QRCode.toDataURL(waUrl, { width: 324, margin: 2, errorCorrectionLevel: 'H', color: { dark: '#091d30ff', light: '#ffffffff' } }, function (err, url) {
+            if (!err && url) qrWa.src = url;
         });
     }
 
@@ -584,10 +607,12 @@ function lonaScaleInfo() {
     var c = document.getElementById('lonaCanvas');
     if (!c) return;
     var info = c.querySelector('.lona-info');
+    if (!info) return;
     var ul = c.querySelector('.lona-amenities ul');
-    if (!info || !ul) return;
-    Array.prototype.slice.call(ul.children).forEach(function (li) { li.style.display = ''; });
-    ul.style.maxHeight = 'none';
+    if (ul) {
+        Array.prototype.slice.call(ul.children).forEach(function (li) { li.style.display = ''; });
+        ul.style.maxHeight = 'none';
+    }
 
     var minScale = 0.7;
     c.style.setProperty('--info-scale', '1');
@@ -596,7 +621,6 @@ function lonaScaleInfo() {
     scale = Math.max(minScale, Math.min(1, scale));
     c.style.setProperty('--info-scale', scale.toFixed(4));
 
-    // El wrap de las chips puede cambiar al reducir la fuente: reajustamos.
     for (var i = 0; i < 4; i++) {
         m = lonaMeasureInfo(info);
         if (m.needed <= m.inner + 1) break;
@@ -708,6 +732,13 @@ document.addEventListener('DOMContentLoaded', function () {
             if (lonaCurrentId) lonaRender(lonaFind(lonaCurrentId));
         });
     }
+    var tplInput = document.getElementById('lonaTemplate');
+    if (tplInput) {
+        tplInput.addEventListener('change', function () {
+            lonaTemplate = tplInput.value || 'standard';
+            if (lonaCurrentId) { lonaSetTemplate(lonaCurrentId, lonaTemplate); lonaRender(lonaFind(lonaCurrentId)); }
+        });
+    }
     if (wInput) wInput.addEventListener('input', function(){ if(presetSel) presetSel.value='custom'; lonaApplySize(); });
     if (hInput) hInput.addEventListener('input', function(){ if(presetSel) presetSel.value='custom'; lonaApplySize(); });
     if (unitSel) unitSel.addEventListener('change', handleUnitChange);
@@ -734,6 +765,9 @@ document.addEventListener('DOMContentLoaded', function () {
         lonaTopText = p.operation === 'Renta' ? 'En Renta' : 'En Venta';
         var topSel = document.getElementById('lonaTopText');
         if (topSel) topSel.value = lonaTopText;
+        lonaTemplate = lonaGetTemplate(p.id);
+        var tplSel = document.getElementById('lonaTemplate');
+        if (tplSel) tplSel.value = lonaTemplate;
         lonaRender(p);
     }
 

@@ -1,7 +1,7 @@
 </div><!-- .main-content -->
 
-<footer class="text-center py-3 text-muted small" style="border-top:1px solid rgba(0,0,0,.04);font-size:.75rem;letter-spacing:.3px;">
-Bardial Inmobiliaria &copy; <?php echo date('Y'); ?> — v2.0 · Panel de Administración
+<footer class="admin-footer">
+Bardial Inmobiliaria &copy; <?php echo date('Y'); ?> · Panel de Administración
 </footer>
 </div><!-- .main-wrapper -->
 
@@ -17,6 +17,16 @@ document.addEventListener('keydown', function(e) {
         document.getElementById('sidebarOverlay').classList.remove('open');
     }
 });
+(function () {
+    var btn = document.getElementById('adminThemeToggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+        var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        var next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('bardial-theme', next); } catch (e) {}
+    });
+})();
 </script>
 </body>
 </html>
