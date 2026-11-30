@@ -1,6 +1,10 @@
 <?php
 // Lona para impresión: vista previa + descarga PNG con el QR de la propiedad.
 // Espera en alcance: $properties (array con todas las propiedades).
+require_once __DIR__ . '/urls.php';
+require_once __DIR__ . '/brand.php';
+require_once __DIR__ . '/categories.php';
+
 if (empty($properties)) {
     $properties = [];
 }
@@ -14,22 +18,31 @@ foreach ($properties as $lp) {
     $svc = array_map('trim', explode(',', $lp['services'] ?? ''));
     $svc = array_values(array_filter($svc));
     $lonaProps[] = [
-        'id'       => (int)$lp['id'],
-        'location' => $lp['location'] ?? '',
-        'type'     => $lp['type'] ?? '',
-        'operation'=> $lp['operation'] ?? '',
-        'bed'      => (int)$lp['bed'],
-        'bath'     => (int)$lp['bath'],
-        'sqm'      => (int)$lp['sqm'],
-        'services' => array_slice($svc, 0, 8),
-        'img'      => $img,
-        'url'      => propertyAbsoluteUrl((int)$lp['id']),
+        'id'        => (int)$lp['id'],
+        'operation' => $lp['operation'] ?? '',
+        'category'  => bardial_category_for($lp['type'] ?? ''),
+        'location'  => $lp['location'] ?? '',
+        'price'     => trim((string)($lp['price'] ?? '')),
+        'bed'       => (int)($lp['bed'] ?? 0),
+        'bath'      => (int)($lp['bath'] ?? 0),
+        'sqm'       => (int)($lp['sqm'] ?? 0),
+        'services'  => array_slice($svc, 0, 8),
+        'img'       => $img,
+        'url'       => propertyAbsoluteUrl((int)$lp['id']),
     ];
 }
 
-$lonaLogo = siteAbsoluteUrl() . '/assets/images/logo-curvas-01.png';
+$lonaBrand = [
+    'name'     => BARDIAL_BRAND_NAME,
+    'subtitle' => BARDIAL_BRAND_SUBTITLE,
+    'phone'    => BARDIAL_PHONE,
+    'email'    => BARDIAL_EMAIL,
+    'slogan'   => BARDIAL_SLOGAN,
+];
 ?>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&amp;family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="preload" href="../assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/playfair-display-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/playfair-display-500-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 
 <!-- Lona Modal -->
 <div class="modal fade" id="lonaModal" tabindex="-1" aria-labelledby="lonaModalLabel" aria-hidden="true">
@@ -120,7 +133,7 @@ $lonaLogo = siteAbsoluteUrl() . '/assets/images/logo-curvas-01.png';
 </div>
 
 <div id="lonaViewport" style="background:#eef0f3;overflow:auto;max-height:62vh;display:flex;justify-content:center;align-items:flex-start;padding:16px;">
-<div class="lona" id="lonaCanvas"></div>
+<div id="lonaStage" class="lona-stage"><div class="lona" id="lonaCanvas"></div></div>
 </div>
 
 <div class="modal-footer justify-content-between flex-wrap gap-2" style="border-top:1px solid rgba(0,0,0,.04);">
@@ -135,53 +148,206 @@ $lonaLogo = siteAbsoluteUrl() . '/assets/images/logo-curvas-01.png';
 </div>
 
 <style>
-#lonaViewport { scrollbar-width: thin; }
-#lonaCanvas {
-  width:1200px; height:800px;
-  background:#f9f9f7; position:relative; overflow:hidden;
-  font-family:'Montserrat',system-ui,sans-serif;
-  margin:0 auto; flex-shrink:0;
-  box-shadow:0 10px 40px rgba(0,0,0,.18);
-  --lx:1; --ly:1; --scale:1;
+/* Fuentes locales: la lona nunca se renderiza con una fuente de respaldo. */
+@font-face {
+  font-family:'DM Sans';
+  font-style:normal;
+  font-weight:300 600;
+  font-display:block;
+  src:url('../assets/fonts/dm-sans-latin.woff2') format('woff2');
 }
-.lona-top { position:absolute; top:0; left:0; right:0; height:calc(96px * var(--ly)); background:#081C27; display:flex; align-items:center; justify-content:space-between; padding:0 calc(40px * var(--lx)); z-index:2; }
-.lona-top .logo { height:calc(64px * var(--ly)); width:auto; object-fit:contain; }
-.lona-venta { color:#F8BE26; font-weight:800; letter-spacing:.38em; font-size:calc(34px * var(--scale)); text-transform:uppercase; white-space:nowrap; }
-.lona-photo { position:absolute; top:calc(96px * var(--ly)); left:0; bottom:calc(140px * var(--ly)); width:62%; background-size:cover; background-position:center; background-repeat:no-repeat; }
-.lona-info { position:absolute; top:calc(96px * var(--ly)); right:0; bottom:calc(140px * var(--ly)); width:38%; background:#ffffff; padding:calc(34px * var(--ly)) calc(30px * var(--lx)); overflow:hidden; display:flex; flex-direction:column; }
-.lona-price { font-family:'Libre Caslon Text',serif; font-weight:700; font-size:calc(44px * var(--scale)); color:#081C27; line-height:1.05; word-break:break-word; }
-.lona-location { margin-top:calc(12px * var(--ly)); font-size:calc(14px * var(--scale)); font-weight:700; color:#081C27; letter-spacing:.18em; text-transform:uppercase; line-height:1.3; }
-.lona-type { margin-top:calc(6px * var(--ly)); font-size:calc(15px * var(--scale)); font-weight:600; color:#F8BE26; letter-spacing:.08em; text-transform:uppercase; }
-.lona-badge { display:inline-block; margin-top:calc(12px * var(--ly)); background:#081C27; color:#fff; font-size:calc(12px * var(--scale)); font-weight:700; letter-spacing:.14em; text-transform:uppercase; padding:calc(5px * var(--ly)) calc(14px * var(--lx)); }
-.lona-specs { margin-top:calc(20px * var(--ly)); display:flex; }
-.lona-spec { flex:1; border:1px solid #c3c7cb; padding:calc(12px * var(--ly)) calc(6px * var(--lx)) calc(10px * var(--ly)); text-align:center; margin-right:calc(8px * var(--lx)); }
-.lona-spec:last-child { margin-right:0; }
-.lona-spec .num { font-family:'Libre Caslon Text',serif; font-weight:700; font-size:calc(26px * var(--scale)); color:#081C27; }
-.lona-spec .lbl { font-size:calc(9px * var(--scale)); color:#43474b; letter-spacing:.14em; text-transform:uppercase; margin-top:calc(2px * var(--ly)); }
-.lona-services { margin-top:calc(16px * var(--ly)); display:flex; flex-wrap:wrap; overflow:hidden; }
-.lona-svc { display:inline-block; background:#f9f9f7; color:#081C27; border:1px solid #081C27; font-size:calc(10px * var(--scale)); font-weight:600; letter-spacing:.06em; text-transform:uppercase; padding:calc(4px * var(--ly)) calc(9px * var(--lx)); margin:calc(4px * var(--ly)) calc(5px * var(--lx)) 0 0; }
-.lona-bottom { position:absolute; left:0; right:0; bottom:0; height:calc(140px * var(--ly)); background:#081C27; padding:0 calc(40px * var(--lx)); display:flex; align-items:center; justify-content:space-between; z-index:2; gap:calc(12px * var(--lx)); }
-.lona-contact-title { font-weight:700; font-size:calc(20px * var(--scale)); color:#F8BE26; line-height:1.2; }
-.lona-contact { font-size:calc(12px * var(--scale)); margin-top:calc(4px * var(--ly)); color:rgba(255,255,255,.85); letter-spacing:.04em; line-height:1.3; }
-.lona-qrwrap { display:flex; align-items:center; flex-shrink:0; }
-.lona-qr { width:calc(120px * var(--scale)); height:calc(120px * var(--scale)); background:#fff; padding:calc(8px * var(--scale)); display:block; }
-.lona-qrtext { color:#fff; font-size:calc(10px * var(--scale)); letter-spacing:.14em; text-transform:uppercase; max-width:calc(130px * var(--scale)); line-height:1.6; margin-left:calc(14px * var(--lx)); }
-.lona-toolbar .form-label { font-size:.7rem; }
+@font-face {
+  font-family:'Playfair Display';
+  font-style:normal;
+  font-weight:500;
+  font-display:block;
+  src:url('../assets/fonts/playfair-display-500-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family:'Playfair Display';
+  font-style:italic;
+  font-weight:500;
+  font-display:block;
+  src:url('../assets/fonts/playfair-display-500-italic-latin.woff2') format('woff2');
+}
+
+#lonaViewport { scrollbar-width: thin; }
+.lona-stage { position:relative; flex:none; }
+
+.lona {
+  --crema:#f7f4ed;
+  --marino:#091d30;
+  --texto:#10263b;
+  --dorado:#b08a47;
+  --dorado-claro:#c8a75f;
+  --dorado-eyebrow:#8a6a30;
+  --dorado-linea:#b89552;
+  --arena:#d8c397;
+  --divisor:#d8d0c1;
+  --gris:#5b6772;
+  --info-scale:1;
+  position:relative;
+  width:1500px;
+  height:1000px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:var(--crema);
+  color:var(--texto);
+  font-family:'DM Sans',system-ui,sans-serif;
+  transform-origin:top left;
+}
+.lona *, .lona *::before, .lona *::after { box-sizing:border-box; }
+
+/* Cabecera */
+.lona-head {
+  flex:0 0 128px;
+  height:128px;
+  padding:0 64px;
+  background:var(--marino);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+}
+.lona-logo { display:flex; align-items:center; flex:none; }
+.lona-logo-img { display:block; height:72px; width:auto; max-width:420px; object-fit:contain; }
+.lona-top {
+  font-family:'Playfair Display',serif;
+  font-size:84px;
+  font-weight:500;
+  line-height:1;
+  letter-spacing:-.035em;
+  color:var(--crema);
+  white-space:nowrap;
+}
+.lona-top em { font-style:italic; color:var(--dorado-claro); }
+.lona-top.is-long { font-size:64px; }
+
+/* Cuerpo */
+.lona-body {
+  position:relative;
+  flex:1 1 auto;
+  min-height:0;
+  display:grid;
+  grid-template-columns:900px minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);
+}
+.lona-rings { position:absolute; inset:0; pointer-events:none; z-index:0; }
+.lona-ring { position:absolute; border:2px solid rgba(193,163,103,.28); border-radius:50%; }
+.lona-ring--lg { width:520px; height:520px; right:-150px; bottom:-190px; }
+.lona-ring--sm { width:360px; height:360px; right:-70px; bottom:-120px; }
+.lona-photo { padding:44px 0 44px 64px; height:100%; min-width:0; min-height:0; }
+.lona-photo-inner {
+  position:relative;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  border-radius:280px 280px 20px 20px;
+  background:linear-gradient(135deg,#27465f 0%,#102a43 55%,#091d30 100%);
+}
+.lona-photo img { width:100%; height:100%; object-fit:cover; display:block; }
+.lona-photo-shade { position:absolute; inset:0; background:linear-gradient(0deg,rgba(7,24,39,.35) 0%,rgba(7,24,39,0) 45%,rgba(247,244,237,.05) 100%); }
+.lona-photo-placeholder {
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--arena); font-size:15px; font-weight:600; letter-spacing:.3em;
+}
+.lona-info {
+  position:relative; z-index:1;
+  padding:calc(56px * var(--info-scale)) calc(64px * var(--info-scale)) calc(44px * var(--info-scale)) calc(60px * var(--info-scale));
+  display:flex; flex-direction:column; gap:calc(26px * var(--info-scale));
+  min-width:0; min-height:0; overflow:hidden;
+}
+.lona-info > * { flex-shrink:0; }
+.lona-heading { display:flex; flex-direction:column; gap:calc(18px * var(--info-scale)); min-width:0; }
+.lona-eyebrow {
+  margin:0; display:flex; align-items:center; gap:calc(14px * var(--info-scale));
+  font-size:calc(20px * var(--info-scale)); font-weight:600; letter-spacing:.26em;
+  text-transform:uppercase; color:var(--dorado-eyebrow);
+}
+.lona-eyebrow i { display:block; width:calc(44px * var(--info-scale)); height:2px; background:var(--dorado-linea); flex:none; }
+.lona-location {
+  margin:0;
+  font-family:'Playfair Display',serif;
+  font-size:calc(76px * var(--info-scale)); font-weight:500; line-height:.95; letter-spacing:-.04em;
+  color:var(--texto);
+}
+.lona-location em { font-style:italic; color:var(--dorado); }
+.lona-location.is-long { font-size:calc(64px * var(--info-scale)); }
+.lona-price {
+  margin:0;
+  font-family:'Playfair Display',serif;
+  font-size:calc(44px * var(--info-scale)); font-weight:500; line-height:1; letter-spacing:-.02em;
+  color:var(--dorado-eyebrow);
+}
+.lona-stats { display:grid; border-top:2px solid var(--divisor); border-bottom:2px solid var(--divisor); }
+.lona-stats[data-count="1"] { grid-template-columns:1fr; }
+.lona-stats[data-count="2"] { grid-template-columns:repeat(2,1fr); }
+.lona-stats[data-count="3"] { grid-template-columns:repeat(3,1fr); }
+.lona-stat { text-align:center; padding:calc(20px * var(--info-scale)) 0 calc(18px * var(--info-scale)); }
+.lona-stat + .lona-stat { border-left:2px solid var(--divisor); }
+.lona-stat b { display:block; font-family:'Playfair Display',serif; font-size:calc(62px * var(--info-scale)); font-weight:500; line-height:1; color:var(--texto); }
+.lona-stat span { display:block; margin-top:calc(8px * var(--info-scale)); font-size:calc(15px * var(--info-scale)); font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:var(--gris); }
+.lona-amenities { display:flex; flex-direction:column; gap:calc(14px * var(--info-scale)); min-height:0; }
+.lona-amenities p { margin:0; font-size:calc(15px * var(--info-scale)); font-weight:600; letter-spacing:.26em; color:var(--dorado-eyebrow); }
+.lona-amenities ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:calc(10px * var(--info-scale)); max-height:none; overflow:hidden; }
+.lona-amenities li {
+  border:2px solid var(--dorado); border-radius:999px;
+  padding:calc(8px * var(--info-scale)) calc(20px * var(--info-scale));
+  font-size:calc(19px * var(--info-scale)); font-weight:500;
+  color:var(--texto); background:transparent; white-space:nowrap;
+}
+
+/* Pie */
+.lona-foot {
+  flex:0 0 170px; height:170px;
+  padding:0 64px;
+  background:var(--marino);
+  border-top:2px solid rgba(176,138,71,.35);
+  display:flex; align-items:center; justify-content:space-between; gap:26px;
+}
+.lona-foot-left { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.lona-foot-logo { display:block; height:40px; width:auto; max-width:260px; object-fit:contain; }
+.lona-foot-slogan { font-family:'Playfair Display',serif; font-style:italic; font-size:38px; font-weight:500; line-height:1.1; letter-spacing:-.02em; color:var(--crema); }
+.lona-foot-contact { font-size:22px; font-weight:400; color:#e9edf0; }
+.lona-foot-right { display:flex; align-items:center; gap:26px; flex:none; }
+.lona-qr-note { width:230px; font-size:15px; font-weight:600; letter-spacing:.18em; line-height:1.55; color:var(--arena); text-align:right; }
+.lona-qr-box { width:128px; height:128px; padding:10px; background:#ffffff; border-radius:6px; display:flex; align-items:center; justify-content:center; }
+.lona-qr { width:108px; height:108px; display:block; }
+
+/* Cuadrada / vertical */
+.lona.is-vertical .lona-body { grid-template-columns:1fr; grid-template-rows:minmax(0,48fr) minmax(0,52fr); }
+.lona.is-vertical .lona-ring--lg { right:-180px; bottom:16%; }
+.lona.is-vertical .lona-ring--sm { right:-90px; bottom:8%; }
+.lona.is-vertical .lona-photo { padding:40px 96px 24px; }
+.lona.is-vertical .lona-photo-inner { border-radius:45% 45% 20px 20px / 45% 45% 20px 20px; }
+.lona.is-vertical .lona-info {
+  padding:calc(56px * var(--info-scale)) calc(96px * var(--info-scale)) calc(60px * var(--info-scale));
+  gap:calc(18px * var(--info-scale));
+  justify-content:space-between;
+}
+.lona.is-vertical .lona-heading { gap:calc(14px * var(--info-scale)); }
+.lona.is-vertical .lona-location { font-size:calc(72px * var(--info-scale)); }
+.lona.is-vertical .lona-location.is-long { font-size:calc(64px * var(--info-scale)); }
+.lona.is-vertical .lona-stat b { font-size:calc(56px * var(--info-scale)); }
+.lona.is-vertical .lona-amenities p { font-size:calc(17px * var(--info-scale)); }
+.lona.is-vertical .lona-amenities li { font-size:calc(23px * var(--info-scale)); padding:calc(9px * var(--info-scale)) calc(24px * var(--info-scale)); }
+.lona.is-tall .lona-amenities p { font-size:calc(19px * var(--info-scale)); }
+.lona.is-tall .lona-amenities li { font-size:calc(28px * var(--info-scale)); padding:calc(11px * var(--info-scale)) calc(28px * var(--info-scale)); }
+/* El pie cabe en una sola fila a 1500 px: se conservan las medidas base. */
+.lona.is-vertical .lona-foot { padding:0 64px; gap:26px; }
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+<script src="../assets/vendor/qrcode.min.js"></script>
+<script src="../assets/vendor/html2canvas.min.js"></script>
 <script>
 var lonaProps = <?php echo json_encode($lonaProps); ?>;
-var lonaLogo = <?php echo json_encode($lonaLogo); ?>;
+var lonaBrand = <?php echo json_encode($lonaBrand); ?>;
 var lonaCurrentId = null;
 var lonaTopText = 'En Venta';
-// Medidas exactas state
-var lonaActualW = 1134; // px at 96 DPI preview (300cm * 96/2.54 ≈ 11338 but we cap for initial? No use 1200 default? We'll recalc)
-var lonaActualH = 756;
-var lonaDisplayW = 1200;
-var lonaDisplayH = 800;
+var lonaBaseW = 1500;
+var lonaBaseH = 1000;
 
 function lonaEscape(s) {
     var d = document.createElement('div');
@@ -210,24 +376,52 @@ function lonaFromCm(cm, unit) {
     if (unit === 'px') return cm * 96 / 2.54;
     return cm;
 }
-function lonaCmToPx(cm, dpi) {
-    return cm * dpi / 2.54;
+function lonaCmToPx(cm, dpi) { return cm * dpi / 2.54; }
+function lonaPxToCm(px, dpi) { return px * 2.54 / dpi; }
+
+// El lienzo siempre mide 1500 px de ancho; la altura depende de la proporción.
+// La vista se escala con transform, nunca recalculando medidas internas.
+function lonaApplyViewport() {
+    var canvas = document.getElementById('lonaCanvas');
+    var stage = document.getElementById('lonaStage');
+    var viewport = document.getElementById('lonaViewport');
+    var zoomSel = document.getElementById('lonaZoom');
+    if (!canvas || !stage) return;
+
+    var scale;
+    if (zoomSel && zoomSel.value !== 'fit') {
+        scale = parseFloat(zoomSel.value) || 1;
+    } else {
+        var availW = viewport ? viewport.clientWidth - 32 : 1400;
+        var availH = viewport ? viewport.clientHeight - 32 : 800;
+        if (availW <= 0) availW = 1400;
+        if (availH <= 0) availH = 800;
+        scale = Math.min(availW / lonaBaseW, availH / lonaBaseH, 1);
+        if (scale < 0.12) scale = 0.12;
+    }
+
+    canvas.style.width = lonaBaseW + 'px';
+    canvas.style.height = lonaBaseH + 'px';
+    canvas.style.transform = 'scale(' + scale + ')';
+    canvas.style.transformOrigin = 'top left';
+    stage.style.width = (lonaBaseW * scale) + 'px';
+    stage.style.height = (lonaBaseH * scale) + 'px';
 }
-function lonaPxToCm(px, dpi) {
-    return px * 2.54 / dpi;
-}
+
+function lonaApplyZoom() { lonaApplyViewport(); }
 
 function lonaApplySize() {
     var wInput = document.getElementById('lonaWidth');
     var hInput = document.getElementById('lonaHeight');
     var unitSel = document.getElementById('lonaUnit');
     var dpiSel = document.getElementById('lonaDpi');
+    var scaleSel = document.getElementById('lonaScale');
     var info = document.getElementById('lonaSizeInfo');
-    var canvas = document.getElementById('lonaCanvas');
-    if (!wInput || !hInput || !unitSel || !dpiSel || !canvas) return;
+    if (!wInput || !hInput || !unitSel || !dpiSel) return;
 
     var unit = unitSel.value;
     var dpi = parseInt(dpiSel.value, 10) || 300;
+    var extra = scaleSel ? (parseFloat(scaleSel.value) || 1) : 1;
     var wVal = parseFloat(wInput.value);
     var hVal = parseFloat(hInput.value);
     if (!(wVal > 0) || !(hVal > 0)) {
@@ -236,74 +430,41 @@ function lonaApplySize() {
     }
     var wCm = lonaToCm(wVal, unit);
     var hCm = lonaToCm(hVal, unit);
-    // px at 96 DPI for preview (actual physical at 96)
-    var previewW = lonaCmToPx(wCm, 96);
-    var previewH = lonaCmToPx(hCm, 96);
-    // export pixels at selected DPI
-    var exportW = Math.round(lonaCmToPx(wCm, dpi));
-    var exportH = Math.round(lonaCmToPx(hCm, dpi));
-    // Clamp preview to avoid insane DOM (max 5000px) but keep actual for export
-    // For display we store actual, but if actual > 4000 we will use zoom fit
-    lonaActualW = previewW;
-    lonaActualH = previewH;
+    lonaBaseH = Math.max(1, Math.round(lonaBaseW * hCm / wCm));
+    var canvasEl = document.getElementById('lonaCanvas');
+    if (canvasEl) {
+        var sizeRatio = lonaBaseW / lonaBaseH;
+        canvasEl.classList.toggle('is-vertical', sizeRatio < 1.15);
+        canvasEl.classList.toggle('is-tall', sizeRatio < 0.9);
+    }
+    lonaApplyViewport();
+    lonaScaleInfo();
+    lonaFitAmenities();
 
-    // Update size info
+    var exportW = Math.round(lonaCmToPx(wCm, dpi) * extra);
+    var exportH = Math.round(lonaCmToPx(hCm, dpi) * extra);
     var wCmFixed = wCm.toFixed(2).replace(/\.00$/, '');
     var hCmFixed = hCm.toFixed(2).replace(/\.00$/, '');
-    var wM = (wCm/100).toFixed(2);
-    var hM = (hCm/100).toFixed(2);
-    var wIn = (wCm/2.54).toFixed(1);
-    var hIn = (hCm/2.54).toFixed(1);
+    var wM = (wCm / 100).toFixed(2);
+    var hM = (hCm / 100).toFixed(2);
+    var wIn = (wCm / 2.54).toFixed(1);
+    var hIn = (hCm / 2.54).toFixed(1);
     if (info) {
         info.innerHTML = '<strong>Impresión:</strong> ' + wCmFixed + ' × ' + hCmFixed + ' cm'
             + ' &middot; ' + wM + ' × ' + hM + ' m'
             + ' &middot; ' + wIn + ' × ' + hIn + '″'
             + ' &middot; <strong>' + exportW + ' × ' + exportH + ' px</strong> @ ' + dpi + ' DPI'
-            + ' &middot; Vista: ' + Math.round(previewW) + ' × ' + Math.round(previewH) + ' px @96 DPI';
-        if (previewW > 3000 || previewH > 3000) {
+            + ' &middot; Lienzo base: ' + lonaBaseW + ' × ' + lonaBaseH + ' px';
+        if (exportW > 3000 || exportH > 3000) {
             info.innerHTML += ' <span class="text-warning"><i class="bi bi-exclamation-triangle ms-2"></i> Lona grande: la vista se ajustará automáticamente.</span>';
         }
     }
-
-    // Apply zoom/display size
-    lonaApplyZoom();
 }
 
-function lonaApplyZoom() {
-    var canvas = document.getElementById('lonaCanvas');
-    var viewport = document.getElementById('lonaViewport');
-    var zoomSel = document.getElementById('lonaZoom');
-    if (!canvas || !viewport) return;
-    var zoomVal = zoomSel ? zoomSel.value : 'fit';
-    var displayW, displayH;
-    if (zoomVal === 'fit') {
-        var availW = viewport.clientWidth - 32;
-        var availH = viewport.clientHeight - 32;
-        if (availW <= 0) availW = 1200;
-        if (availH <= 0) availH = 600;
-        var scale = Math.min(availW / lonaActualW, availH / lonaActualH, 1);
-        // Avoid tiny scale unreadable: minimum 0.25
-        if (scale < 0.12) scale = 0.12;
-        displayW = lonaActualW * scale;
-        displayH = lonaActualH * scale;
-    } else {
-        var factor = parseFloat(zoomVal) || 1;
-        displayW = lonaActualW * factor;
-        displayH = lonaActualH * factor;
-    }
-    lonaDisplayW = displayW;
-    lonaDisplayH = displayH;
-    canvas.style.width = displayW + 'px';
-    canvas.style.height = displayH + 'px';
-    // Update CSS variables for scaling
-    var lx = displayW / 1200;
-    var ly = displayH / 800;
-    var scale = Math.min(lx, ly);
-    // Keep fonts readable: clamp scale between 0.4 and 5
-    if (scale < 0.35) scale = 0.35;
-    canvas.style.setProperty('--lx', lx);
-    canvas.style.setProperty('--ly', ly);
-    canvas.style.setProperty('--scale', scale);
+function lonaSplitTop(text) {
+    var words = String(text || '').trim().split(/\s+/);
+    var last = words.length ? words.pop() : '';
+    return { rest: words.join(' '), last: last, count: String(text || '').trim().split(/\s+/).length };
 }
 
 function lonaRender(p) {
@@ -311,56 +472,178 @@ function lonaRender(p) {
     var c = document.getElementById('lonaCanvas');
     if (!c) return;
 
-    var svcHtml = '';
-    for (var i = 0; i < p.services.length; i++) {
-        svcHtml += '<span class="lona-svc">' + lonaEscape(p.services[i]) + '</span>';
-    }
-    c.innerHTML =
-        '<div class="lona-top">' +
-            '<img class="logo" src="' + lonaLogo + '" alt="Bardial Inmobiliaria" crossorigin="anonymous">' +
-            '<div class="lona-venta">' + lonaEscape(lonaTopText) + '</div>' +
-        '</div>' +
-        '<div class="lona-photo" style="background-image:url(\'' + lonaEscape(p.img) + '\');"></div>' +
-        '<div class="lona-info">' +
-            '<div class="lona-location">' + lonaEscape(p.location) + '</div>' +
-            (p.type ? '<div class="lona-type">' + lonaEscape(p.type) + '</div>' : '') +
-            '<div class="lona-specs">' +
-                '<div class="lona-spec"><div class="num">' + p.bed + '</div><div class="lbl">Rec&aacute;maras</div></div>' +
-                '<div class="lona-spec"><div class="num">' + p.bath + '</div><div class="lbl">Ba&ntilde;os</div></div>' +
-                '<div class="lona-spec"><div class="num">' + p.sqm + '</div><div class="lbl">m&sup2;</div></div>' +
-            '</div>' +
-            (svcHtml ? '<div class="lona-services">' + svcHtml + '</div>' : '') +
-        '</div>' +
-        '<div class="lona-bottom">' +
-            '<div>' +
-                '<div class="lona-contact-title">Bardial Inmobiliaria</div>' +
-                '<div class="lona-contact">Vida exquisita, definida por la excelencia.</div>' +
-                '<div class="lona-contact">+34 900 123 456 &middot; info@bardial.com</div>' +
-            '</div>' +
-            '<div class="lona-qrwrap">' +
-                '<img class="lona-qr" id="lonaQr" src="" alt="QR" crossorigin="anonymous">' +
-                '<div class="lona-qrtext">Escanee para ver los detalles de esta propiedad</div>' +
-            '</div>' +
-        '</div>';
+    var ratio = lonaBaseW / lonaBaseH;
+    c.classList.toggle('is-vertical', ratio < 1.15);
+    c.classList.toggle('is-tall', ratio < 0.9);
 
-    // Generate QR as image (more reliable for html2canvas)
+    var top = lonaSplitTop(lonaTopText);
+    var topHtml = (top.rest ? lonaEscape(top.rest) + ' ' : '') + '<em>' + lonaEscape(top.last) + '</em>';
+
+    var loc = String(p.location || '');
+    var comma = loc.indexOf(',');
+    var locFirst = comma >= 0 ? loc.slice(0, comma + 1).trim() : loc;
+    var locSecond = comma >= 0 ? loc.slice(comma + 1).trim() : '';
+    var locHtml = lonaEscape(locFirst) + (locSecond ? '<br><em>' + lonaEscape(locSecond) + '</em>' : '');
+
+    var stats = [];
+    if (p.bed > 0) stats.push({ num: p.bed, label: 'Recámaras' });
+    if (p.bath > 0) stats.push({ num: p.bath, label: 'Baños' });
+    if (p.sqm > 0) stats.push({ num: p.sqm, label: 'm²' });
+    var statsHtml = '';
+    if (stats.length) {
+        statsHtml = '<div class="lona-stats" data-count="' + stats.length + '">';
+        for (var si = 0; si < stats.length; si++) {
+            statsHtml += '<div class="lona-stat"><b>' + lonaEscape(stats[si].num) + '</b><span>' + lonaEscape(stats[si].label) + '</span></div>';
+        }
+        statsHtml += '</div>';
+    }
+
+    var amenities = (p.services || []).slice(0, 8);
+    var amenitiesHtml = '';
+    if (amenities.length) {
+        amenitiesHtml = '<div class="lona-amenities"><p>Amenidades</p><ul>';
+        for (var ai = 0; ai < amenities.length; ai++) {
+            amenitiesHtml += '<li>' + lonaEscape(amenities[ai]) + '</li>';
+        }
+        amenitiesHtml += '</ul></div>';
+    }
+
+    var photoHtml = p.img
+        ? '<img src="' + lonaEscape(p.img) + '" alt="' + lonaEscape('Foto de la propiedad en ' + p.location) + '" crossorigin="anonymous">'
+        : '<span class="lona-photo-placeholder">FOTO DE LA PROPIEDAD</span>';
+
+    c.innerHTML =
+        '<header class="lona-head">' +
+            '<div class="lona-logo">' +
+                '<img class="lona-logo-img" src="../assets/images/logo-curvas-01.png" alt="' + lonaEscape(lonaBrand.name) + '" crossorigin="anonymous">' +
+            '</div>' +
+            '<div class="lona-top' + (top.count > 2 ? ' is-long' : '') + '">' + topHtml + '</div>' +
+        '</header>' +
+        '<main class="lona-body">' +
+            '<div class="lona-rings"><i class="lona-ring lona-ring--lg"></i><i class="lona-ring lona-ring--sm"></i></div>' +
+            '<div class="lona-photo"><div class="lona-photo-inner">' + photoHtml + '<div class="lona-photo-shade"></div></div></div>' +
+            '<section class="lona-info">' +
+                '<div class="lona-heading"><p class="lona-eyebrow"><i></i>' + lonaEscape(p.category) + '</p>' +
+                '<h2 class="lona-location' + (loc.length > 28 ? ' is-long' : '') + '">' + locHtml + '</h2></div>' +
+                (p.price ? '<p class="lona-price">' + lonaEscape(p.price) + '</p>' : '') +
+                statsHtml + amenitiesHtml +
+            '</section>' +
+        '</main>' +
+        '<footer class="lona-foot">' +
+            '<div class="lona-foot-left">' +
+                '<img class="lona-foot-logo" src="../assets/images/logo-curvas-01.png" alt="' + lonaEscape(lonaBrand.name) + ' Inmobiliaria" crossorigin="anonymous">' +
+                '<div class="lona-foot-slogan">' + lonaEscape(lonaBrand.slogan) + '</div>' +
+                '<div class="lona-foot-contact">' + lonaEscape(lonaBrand.phone) + ' &middot; ' + lonaEscape(lonaBrand.email) + '</div>' +
+            '</div>' +
+            '<div class="lona-foot-right">' +
+                '<div class="lona-qr-note">ESCANEA PARA VER LOS DETALLES DE ESTA PROPIEDAD</div>' +
+                '<div class="lona-qr-box"><img class="lona-qr" id="lonaQr" src="" alt="Código QR de la propiedad" aria-label="Código QR con los detalles de ' + lonaEscape(p.location) + '" crossorigin="anonymous"></div>' +
+            '</div>' +
+        '</footer>';
+
     var qrImg = document.getElementById('lonaQr');
-    if (qrImg) {
+    if (qrImg && window.QRCode) {
         QRCode.toDataURL(p.url, {
-            width: 256,
-            margin: 1,
+            width: 324,
+            margin: 2,
             errorCorrectionLevel: 'H',
-            color: { dark: '#081C27FF', light: '#FFFFFFFF' }
+            color: { dark: '#091d30ff', light: '#ffffffff' }
         }, function (err, url) {
             if (!err && url) qrImg.src = url;
         });
     }
 
-    var im = new Image();
-    im.crossOrigin = 'anonymous';
-    im.onload = function () { /* image ready for capture */ };
-    im.onerror = function () { /* continue capture */ };
-    im.src = p.img;
+    lonaApplyViewport();
+    lonaScaleInfo();
+    lonaFitAmenities();
+}
+
+// Mide la columna de datos con los estilos actuales.
+function lonaMeasureInfo(info) {
+    var cs = getComputedStyle(info);
+    var padTop = parseFloat(cs.paddingTop) || 0;
+    var padBottom = parseFloat(cs.paddingBottom) || 0;
+    var gap = parseFloat(cs.rowGap) || 0;
+    var children = Array.prototype.slice.call(info.children).filter(function (el) {
+        return getComputedStyle(el).display !== 'none';
+    });
+    var needed = 0;
+    children.forEach(function (el, i) {
+        needed += el.offsetHeight;
+        if (i < children.length - 1) needed += gap;
+    });
+    return {
+        inner: info.clientHeight - padTop - padBottom,
+        needed: needed
+    };
+}
+
+// Escala tipografía, paddings y gaps de la columna de datos al alto disponible.
+// Así ningún texto queda cortado por el pie, incluso en formatos bajos.
+function lonaScaleInfo() {
+    var c = document.getElementById('lonaCanvas');
+    if (!c) return;
+    var info = c.querySelector('.lona-info');
+    var ul = c.querySelector('.lona-amenities ul');
+    if (!info || !ul) return;
+    Array.prototype.slice.call(ul.children).forEach(function (li) { li.style.display = ''; });
+    ul.style.maxHeight = 'none';
+
+    var minScale = 0.7;
+    c.style.setProperty('--info-scale', '1');
+    var m = lonaMeasureInfo(info);
+    var scale = m.inner > 0 && m.needed > m.inner ? m.inner / m.needed : 1;
+    scale = Math.max(minScale, Math.min(1, scale));
+    c.style.setProperty('--info-scale', scale.toFixed(4));
+
+    // El wrap de las chips puede cambiar al reducir la fuente: reajustamos.
+    for (var i = 0; i < 4; i++) {
+        m = lonaMeasureInfo(info);
+        if (m.needed <= m.inner + 1) break;
+        var next = scale * (m.inner / m.needed);
+        if (next < minScale) next = minScale;
+        if (next >= scale - 0.001) break;
+        scale = next;
+        c.style.setProperty('--info-scale', scale.toFixed(4));
+    }
+}
+
+// Oculta solo las chips que no caben completas, con un máximo de 3 filas.
+function lonaFitAmenities() {
+    var c = document.getElementById('lonaCanvas');
+    if (!c) return;
+    var ul = c.querySelector('.lona-amenities ul');
+    if (!ul) return;
+    var lis = Array.prototype.slice.call(ul.children);
+    if (!lis.length) return;
+
+    lis.forEach(function (li) { li.style.display = ''; });
+    ul.style.maxHeight = 'none';
+
+    var info = c.querySelector('.lona-info');
+    var am = c.querySelector('.lona-amenities');
+    var gap = parseFloat(getComputedStyle(ul).rowGap) || 0;
+    var rowH = lis[0].offsetHeight;
+    var allowed = 3 * rowH + 2 * gap;
+    for (var cap = 0; cap < lis.length && ul.scrollHeight > allowed + 1; cap++) {
+        var last = lis.filter(function (el) { return el.style.display !== 'none'; });
+        if (!last.length) break;
+        last[last.length - 1].style.display = 'none';
+    }
+
+    // Si incluso al mínimo escalado no cabe, quitamos chips completas hasta
+    // que la columna entera quepa por encima del pie.
+    if (info && am) {
+        var padBottom = parseFloat(getComputedStyle(info).paddingBottom) || 0;
+        var limit = info.clientHeight - padBottom;
+        for (var guard = 0; guard < lis.length; guard++) {
+            var bottom = am.offsetTop + am.offsetHeight;
+            if (bottom <= limit + 1 && info.scrollHeight <= info.clientHeight + 1) break;
+            var visible = lis.filter(function (el) { return el.style.display !== 'none'; });
+            if (!visible.length) break;
+            visible[visible.length - 1].style.display = 'none';
+        }
+    }
 }
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -382,20 +665,17 @@ document.addEventListener('DOMContentLoaded', function () {
         var wCm = parseFloat(parts[0]);
         var hCm = parseFloat(parts[1]);
         var unit = unitSel ? unitSel.value : 'cm';
-        // Preset values are in cm, convert to current unit for inputs
         var wDisp = lonaFromCm(wCm, unit);
         var hDisp = lonaFromCm(hCm, unit);
-        // Round nicely
-        if (unit === 'm') { wDisp = (wCm/100); hDisp = (hCm/100); }
+        if (unit === 'm') { wDisp = (wCm / 100); hDisp = (hCm / 100); }
         if (unit === 'px') { wDisp = Math.round(wDisp); hDisp = Math.round(hDisp); }
-        else { wDisp = Math.round(wDisp*10)/10; hDisp = Math.round(hDisp*10)/10; }
+        else { wDisp = Math.round(wDisp * 10) / 10; hDisp = Math.round(hDisp * 10) / 10; }
         if (wInput) wInput.value = wDisp;
         if (hInput) hInput.value = hDisp;
         lonaApplySize();
     }
 
     function handleUnitChange() {
-        // Keep physical size constant, convert input values to new unit
         var oldUnit = unitSel.getAttribute('data-prev') || 'cm';
         var newUnit = unitSel.value;
         if (oldUnit !== newUnit && wInput && hInput) {
@@ -407,30 +687,25 @@ document.addEventListener('DOMContentLoaded', function () {
                 var wNew = lonaFromCm(wCm, newUnit);
                 var hNew = lonaFromCm(hCm, newUnit);
                 if (newUnit === 'px') { wNew = Math.round(wNew); hNew = Math.round(hNew); }
-                else if (newUnit === 'm') { wNew = Math.round(wNew*100)/100; hNew = Math.round(hNew*100)/100; }
-                else { wNew = Math.round(wNew*10)/10; hNew = Math.round(hNew*10)/10; }
+                else if (newUnit === 'm') { wNew = Math.round(wNew * 100) / 100; hNew = Math.round(hNew * 100) / 100; }
+                else { wNew = Math.round(wNew * 10) / 10; hNew = Math.round(hNew * 10) / 10; }
                 wInput.value = wNew;
                 hInput.value = hNew;
             }
         }
         unitSel.setAttribute('data-prev', newUnit);
-        // Reset preset to custom since user changed unit manually
         if (presetSel) presetSel.value = 'custom';
         lonaApplySize();
     }
 
     if (unitSel) unitSel.setAttribute('data-prev', unitSel.value);
-
     if (presetSel) presetSel.addEventListener('change', handlePreset);
 
     var topInput = document.getElementById('lonaTopText');
     if (topInput) {
         topInput.addEventListener('change', function () {
             lonaTopText = topInput.value || 'En Venta';
-            if (lonaCurrentId) {
-                var pp = lonaFind(lonaCurrentId);
-                if (pp) { lonaRender(pp); lonaApplySize(); }
-            }
+            if (lonaCurrentId) lonaRender(lonaFind(lonaCurrentId));
         });
     }
     if (wInput) wInput.addEventListener('input', function(){ if(presetSel) presetSel.value='custom'; lonaApplySize(); });
@@ -438,6 +713,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (unitSel) unitSel.addEventListener('change', handleUnitChange);
     if (dpiSel) dpiSel.addEventListener('change', lonaApplySize);
     if (zoomSel) zoomSel.addEventListener('change', lonaApplyZoom);
+
+    var scaleSel = document.getElementById('lonaScale');
+    if (scaleSel) scaleSel.addEventListener('change', lonaApplySize);
 
     var swapBtn = document.getElementById('lonaSwap');
     if (swapBtn) {
@@ -451,168 +729,156 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Initial compute
-    lonaApplySize();
-    window.addEventListener('resize', function(){ if (zoomSel && zoomSel.value==='fit') lonaApplyZoom(); });
+    function lonaPrepare(p) {
+        if (!p) return;
+        lonaTopText = p.operation === 'Renta' ? 'En Renta' : 'En Venta';
+        var topSel = document.getElementById('lonaTopText');
+        if (topSel) topSel.value = lonaTopText;
+        lonaRender(p);
+    }
 
-    modal.addEventListener('shown.bs.modal', function (e) {
-        var btn = e.relatedTarget;
-        if (!btn) return;
-        var p = lonaFind(parseInt(btn.getAttribute('data-id'), 10));
-        if (p) {
-            lonaTopText = p.operation === 'Renta' ? 'En Renta' : 'En Venta';
-            var topInput = document.getElementById('lonaTopText');
-            if (topInput) topInput.value = lonaTopText;
-            lonaRender(p);
-            // Re-apply size/zoom after render to ensure vars correct
-            lonaApplySize();
-        }
+    document.querySelectorAll('[data-open-lona]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var p = lonaFind(parseInt(btn.getAttribute('data-id'), 10));
+            if (!p) return;
+            lonaCurrentId = p.id;
+            lonaPrepare(p);
+            if (!window.bootstrap || !window.bootstrap.Modal) {
+                modal.classList.add('show');
+                modal.style.display = 'block';
+                modal.removeAttribute('aria-hidden');
+                document.body.classList.add('modal-open');
+            }
+        });
     });
 
-    var dl = document.getElementById('lonaDownload');
-    if (dl) {
-        dl.addEventListener('click', function (e) {
-            e.preventDefault();
-            var p = lonaFind(lonaCurrentId);
-            if (!p) return;
-            var canvasEl = document.getElementById('lonaCanvas');
-            var dpi = parseInt(document.getElementById('lonaDpi').value, 10) || 300;
-            var extraScale = parseFloat(document.getElementById('lonaScale').value) || 1;
-            // Save display state
-            var prevW = canvasEl.style.width;
-            var prevH = canvasEl.style.height;
-            var prevLx = canvasEl.style.getPropertyValue('--lx');
-            var prevLy = canvasEl.style.getPropertyValue('--ly');
-            var prevScale = canvasEl.style.getPropertyValue('--scale');
-            // Temporarily set to actual print size at selected DPI * extraScale
-            // actual preview was at 96 DPI; we now need at dpi
-            // Compute actual print pixels
-            var unit = document.getElementById('lonaUnit').value;
-            var wVal = parseFloat(document.getElementById('lonaWidth').value);
-            var hVal = parseFloat(document.getElementById('lonaHeight').value);
-            var wCm = lonaToCm(wVal, unit);
-            var hCm = lonaToCm(hVal, unit);
-            var printW = lonaCmToPx(wCm, dpi) * extraScale;
-            var printH = lonaCmToPx(hCm, dpi) * extraScale;
-            var dpi96W = lonaCmToPx(wCm, 96);
-            var dpi96H = lonaCmToPx(hCm, 96);
-            var renderScale = (dpi / 96) * extraScale;
-            // Safety: evita canvas gigante que crashea el navegador (> 48 MP o lado > 16000px)
-            var estimatedMP = (printW * printH) / 1000000;
-            var maxSide = 16000;
-            var wasCapped = false;
-            if (estimatedMP > 48 || printW > maxSide || printH > maxSide) {
-                // Intenta bajar calidad extra primero
-                if (extraScale > 1) {
-                    extraScale = 1;
-                    renderScale = (dpi / 96) * extraScale;
-                    printW = lonaCmToPx(wCm, dpi) * extraScale;
-                    printH = lonaCmToPx(hCm, dpi) * extraScale;
-                    estimatedMP = (printW * printH) / 1000000;
-                    document.getElementById('lonaScale').value = '1';
-                }
-                if (estimatedMP > 48 || printW > maxSide || printH > maxSide) {
-                    var scaleDown = Math.min(maxSide / printW, maxSide / printH, Math.sqrt(48 / estimatedMP));
-                    var newW = Math.round(printW * scaleDown);
-                    var newH = Math.round(printH * scaleDown);
-                    alert('La lona a ' + dpi + ' DPI resultaría en ' + Math.round(printW) + '×' + Math.round(printH) + ' px (' + estimatedMP.toFixed(1) + ' MP), demasiado grande para el navegador. Se descargará con el tamaño máximo seguro: ' + newW + '×' + newH + ' px. Para medidas exactas, usa DPI 150 o menor, o reduce la medida física.');
-                    printW = newW;
-                    printH = newH;
-                    renderScale = renderScale * scaleDown;
-                    dpi96W = printW / renderScale;
-                    dpi96H = printH / renderScale;
-                    wasCapped = true;
-                }
-            }
-            if (!wasCapped) {
-                // recalc dpi96 if not capped (keep original)
-                dpi96W = lonaCmToPx(wCm, 96);
-                dpi96H = lonaCmToPx(hCm, 96);
-            }
-            // For html2canvas we will render at dpi96 size scaled by dpi/96 * extraScale
-            // Simpler: set canvas to dpi96 size, then html2canvas scale = dpi/96 * extraScale
-            // But to get crisp text, we can set canvas to print size and scale=1
-            // Choose: set to dpi96 size + use scale for to avoid huge DOM for 300 DPI (printW could be 35430px)
-            // Using scale avoids needing to set huge DOM synchronously
-            var useScaleMethod = printW > 4200 || printH > 4200; // threshold: use scale to avoid huge DOM
-            if (useScaleMethod) {
-                // Keep DOM at dpi96 size, let html2canvas upscale
-                canvasEl.style.width = dpi96W + 'px';
-                canvasEl.style.height = dpi96H + 'px';
-                var lx2 = dpi96W / 1200;
-                var ly2 = dpi96H / 800;
-                var sc2 = Math.min(lx2, ly2);
-                if (sc2 < 0.35) sc2 = 0.35;
-                canvasEl.style.setProperty('--lx', lx2);
-                canvasEl.style.setProperty('--ly', ly2);
-                canvasEl.style.setProperty('--scale', sc2);
-                tryCapture();
-            } else {
-                // Set DOM directly to print size for best quality
-                canvasEl.style.width = printW + 'px';
-                canvasEl.style.height = printH + 'px';
-                var lx3 = printW / 1200;
-                var ly3 = printH / 800;
-                var sc3 = Math.min(lx3, ly3);
-                if (sc3 < 0.35) sc3 = 0.35;
-                canvasEl.style.setProperty('--lx', lx3);
-                canvasEl.style.setProperty('--ly', ly3);
-                canvasEl.style.setProperty('--scale', sc3);
-                renderScale = 1; // already at print size
-                // QR already generated as image; ensure it is loaded before capture
-                tryCapture();
-            }
+    modal.addEventListener('shown.bs.modal', function (e) {
+        var btn = e.relatedTarget && e.relatedTarget.getAttribute ? e.relatedTarget : null;
+        var id = btn ? parseInt(btn.getAttribute('data-id'), 10) : lonaCurrentId;
+        lonaPrepare(lonaFind(id));
+    });
 
-            var imageReady = false;
-            function tryCapture() {
-                if (!imageReady) return;
-                var qrImg = document.getElementById('lonaQr');
-                if (qrImg && !qrImg.complete) {
-                    qrImg.onload = function () { qrImg.onload = null; tryCapture(); };
+    modal.querySelectorAll('[data-bs-dismiss="modal"]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (window.bootstrap && window.bootstrap.Modal) return;
+            modal.classList.remove('show');
+            modal.style.display = '';
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('modal-open');
+        });
+    });
+
+    // La lona no debe aparecer con fuente de respaldo.
+    if (document.fonts && document.fonts.load) {
+        Promise.all([
+            document.fonts.load('500 84px "Playfair Display"'),
+            document.fonts.load('italic 500 84px "Playfair Display"'),
+            document.fonts.load('600 34px "DM Sans"')
+        ]).then(function () {
+            if (lonaCurrentId) lonaRender(lonaFind(lonaCurrentId));
+        }).catch(function () {});
+    }
+
+    lonaApplySize();
+    window.addEventListener('resize', function(){ if (zoomSel && zoomSel.value === 'fit') lonaApplyZoom(); lonaScaleInfo(); lonaFitAmenities(); });
+
+    var dl = document.getElementById('lonaDownload');
+    if (!dl) return;
+
+    dl.addEventListener('click', function (e) {
+        e.preventDefault();
+        var p = lonaFind(lonaCurrentId);
+        if (!p) return;
+        var canvasEl = document.getElementById('lonaCanvas');
+        var stage = document.getElementById('lonaStage');
+        var dpi = parseInt(document.getElementById('lonaDpi').value, 10) || 300;
+        var extra = parseFloat(document.getElementById('lonaScale').value) || 1;
+        var unit = document.getElementById('lonaUnit').value;
+        var wVal = parseFloat(document.getElementById('lonaWidth').value);
+        var hVal = parseFloat(document.getElementById('lonaHeight').value);
+        var wCm = lonaToCm(wVal, unit);
+        var hCm = lonaToCm(hVal, unit);
+        if (!(wCm > 0) || !(hCm > 0)) return;
+
+        // pixelRatio = ancho final en px / ancho del lienzo base.
+        var pixelRatio = lonaCmToPx(wCm, dpi) * extra / lonaBaseW;
+        var finalW = Math.round(lonaBaseW * pixelRatio);
+        var finalH = Math.round(lonaBaseH * pixelRatio);
+        var estimatedMP = (finalW * finalH) / 1000000;
+        var maxSide = 16000;
+        if (estimatedMP > 48 || finalW > maxSide || finalH > maxSide) {
+            var scaleDown = Math.min(maxSide / finalW, maxSide / finalH, Math.sqrt(48 / estimatedMP));
+            pixelRatio = pixelRatio * scaleDown;
+            finalW = Math.round(lonaBaseW * pixelRatio);
+            finalH = Math.round(lonaBaseH * pixelRatio);
+            alert('La lona resultaría en ' + Math.round(lonaCmToPx(wCm, dpi) * extra) + ' px de ancho, demasiado grande para el navegador. Se descargará con el tamaño máximo seguro: ' + finalW + ' × ' + finalH + ' px. Para medidas exactas, usa menor DPI o menor calidad extra.');
+        }
+
+        var prevTransform = canvasEl.style.transform;
+        var prevStageW = stage.style.width;
+        var prevStageH = stage.style.height;
+        canvasEl.style.transform = 'none';
+        stage.style.width = lonaBaseW + 'px';
+        stage.style.height = lonaBaseH + 'px';
+
+        function tryCapture() {
+            var fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+            fontsReady.then(function () {
+                setTimeout(function () {
+                    html2canvas(canvasEl, {
+                        scale: pixelRatio,
+                        useCORS: true,
+                        backgroundColor: '#f7f4ed',
+                        logging: false
+                    }).then(function (c2) {
+                        // html2canvas redondea hacia abajo; forzamos las dimensiones exactas calculadas.
+                        var out = document.createElement('canvas');
+                        out.width = finalW;
+                        out.height = finalH;
+                        var ctx = out.getContext('2d');
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.drawImage(c2, 0, 0, finalW, finalH);
+                        var a = document.createElement('a');
+                        a.href = out.toDataURL('image/png');
+                        var unitLbl = wCm.toFixed(0) + 'x' + hCm.toFixed(0) + 'cm';
+                        a.download = 'bardial-lona-prop-' + p.id + '-' + unitLbl + '-' + dpi + 'dpi.png';
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        restore();
+                    }).catch(function (err) {
+                        console.error(err);
+                        restore();
+                    });
+                }, 200);
+            });
+        }
+        function restore() {
+            canvasEl.style.transform = prevTransform;
+            stage.style.width = prevStageW;
+            stage.style.height = prevStageH;
+        }
+
+        // Esperamos a todas las imágenes del lienzo: logo, foto y QR.
+        var imgs = Array.prototype.slice.call(canvasEl.querySelectorAll('img'));
+        var pending = imgs.length;
+        if (!pending) {
+            tryCapture();
+        } else {
+            imgs.forEach(function (img) {
+                if (img.complete) {
+                    pending--;
+                    if (!pending) tryCapture();
                     return;
                 }
-                Promise.all([document.fonts.ready]).then(function () {
-                    setTimeout(function(){
-                        html2canvas(canvasEl, {
-                            scale: renderScale,
-                            useCORS: true,
-                            backgroundColor: '#f9f9f7',
-                            logging: false
-                        }).then(function (c2) {
-                            var a = document.createElement('a');
-                            a.href = c2.toDataURL('image/png');
-                            // filename includes medidas
-                            var unitLbl = unit === 'px' ? 'px' : wCm.toFixed(0) + 'x' + hCm.toFixed(0) + 'cm';
-                            a.download = 'bardial-lona-prop-' + p.id + '-' + unitLbl + '-' + dpi + 'dpi.png';
-                            document.body.appendChild(a);
-                            a.click();
-                            a.remove();
-                            // Restore display size
-                            canvasEl.style.width = prevW;
-                            canvasEl.style.height = prevH;
-                            canvasEl.style.setProperty('--lx', prevLx);
-                            canvasEl.style.setProperty('--ly', prevLy);
-                            canvasEl.style.setProperty('--scale', prevScale);
-                            // Re-render QR at display scale
-                            setTimeout(function(){ if(lonaCurrentId) { var pp=lonaFind(lonaCurrentId); if(pp) lonaRender(pp); lonaApplyZoom(); } }, 100);
-                        }).catch(function (err) {
-                            console.error(err);
-                            canvasEl.style.width = prevW;
-                            canvasEl.style.height = prevH;
-                            canvasEl.style.setProperty('--lx', prevLx);
-                            canvasEl.style.setProperty('--ly', prevLy);
-                            canvasEl.style.setProperty('--scale', prevScale);
-                        });
-                    }, 300);
-                });
-            }
-            var im = new Image();
-            im.crossOrigin = 'anonymous';
-            im.onload = im.onerror = function () { imageReady = true; tryCapture(); };
-            if (useScaleMethod) { tryCapture(); }
-            im.src = p.img;
-        });
-    }
+                img.onload = img.onerror = function () {
+                    img.onload = img.onerror = null;
+                    pending--;
+                    if (!pending) tryCapture();
+                };
+            });
+        }
+    });
 });
 </script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<?php require_once __DIR__ . '/brand.php'; ?>
 <script>
 (function () {
   document.documentElement.classList.add('js');

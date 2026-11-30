@@ -128,7 +128,7 @@ include __DIR__ . '/includes/header.php';
 </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+<script src="../assets/vendor/qrcode.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var modal = document.getElementById('qrModal');

@@ -203,8 +203,8 @@ $catalogProperties = bardial_with_categories($properties);
           <h2 class="section-title mt-5">Tu próximo espacio comienza aquí.</h2>
           <p class="mt-7 max-w-[384px] text-sm leading-7" style="color:var(--color-gray-2);">Cuéntanos qué estás buscando. Uno de nuestros asesores se pondrá en contacto contigo.</p>
           <div class="mt-10 space-y-5">
-            <div><p class="text-xs" style="color:var(--color-gray-9);">Teléfono</p><a href="tel:+525555481290" class="block mt-1 font-medium" style="color:var(--color-navy);">+52 55 5548 1290</a></div>
-            <div><p class="text-xs" style="color:var(--color-gray-9);">Correo</p><a href="mailto:info@bardial.com" class="block mt-1 font-medium" style="color:var(--color-navy);">info@bardial.com</a></div>
+            <div><p class="text-xs" style="color:var(--color-gray-9);">Teléfono</p><a href="<?php echo brandPhoneHref(); ?>" class="block mt-1 font-medium" style="color:var(--color-navy);"><?php echo BARDIAL_PHONE; ?></a></div>
+            <div><p class="text-xs" style="color:var(--color-gray-9);">Correo</p><a href="<?php echo brandEmailHref(); ?>" class="block mt-1 font-medium" style="color:var(--color-navy);"><?php echo BARDIAL_EMAIL; ?></a></div>
             <div><p class="text-xs" style="color:var(--color-gray-9);">Oficina</p><p class="mt-1 font-medium" style="color:var(--color-navy);">Ciudad de México, México</p></div>
           </div>
         </div>

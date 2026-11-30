@@ -175,7 +175,7 @@ include __DIR__ . '/includes/header.php';
 </div>
 <!-- Footer -->
 <div class="card-footer bg-white border-0 px-3 pb-3 pt-0 d-flex gap-2">
-<button type="button" class="btn btn-outline-modern btn-sm" title="Ver lona para impresión" aria-label="Ver lona para impresión" data-bs-toggle="modal" data-bs-target="#lonaModal" data-id="<?php echo (int)$p['id']; ?>"><i class="bi bi-aspect-ratio me-1"></i>Lona</button>
+<button type="button" class="btn btn-outline-modern btn-sm" title="Ver lona para impresión" aria-label="Ver lona para impresión" data-bs-toggle="modal" data-bs-target="#lonaModal" data-open-lona data-id="<?php echo (int)$p['id']; ?>"><i class="bi bi-aspect-ratio me-1"></i>Lona</button>
 <button type="button" class="btn btn-outline-modern btn-sm" title="Ver código QR" aria-label="Ver código QR" data-bs-toggle="modal" data-bs-target="#qrModal" data-url="<?php echo htmlspecialchars(propertyAbsoluteUrl((int)$p['id'])); ?>" data-title="<?php echo htmlspecialchars($p['location']); ?>" data-id="<?php echo (int)$p['id']; ?>"><i class="bi bi-qr-code-scan me-1"></i>QR</button>
 <a href="edit.php?id=<?php echo $p['id']; ?>" class="btn btn-gold btn-sm flex-fill"><i class="bi bi-pencil me-1"></i> Editar</a>
 <form method="post" class="d-inline">
@@ -218,7 +218,7 @@ include __DIR__ . '/includes/header.php';
 </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+<script src="../assets/vendor/qrcode.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var modal = document.getElementById('qrModal');

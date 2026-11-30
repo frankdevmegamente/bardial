@@ -64,7 +64,7 @@
           <span class="legal-num" aria-hidden="true">07</span>
           <div>
             <h2>7. Contacto</h2>
-            <p>Para cualquier consulta sobre estos términos, puede contactarnos en <strong>info@bardialinmobiliaria.com</strong> o mediante el teléfono <strong>+34 952 000 000</strong>.</p>
+            <p>Para cualquier consulta sobre estos términos, puede contactarnos en <strong><?php echo BARDIAL_EMAIL; ?></strong> o mediante el teléfono <strong><?php echo BARDIAL_PHONE; ?></strong>.</p>
           </div>
         </section>
       </article>

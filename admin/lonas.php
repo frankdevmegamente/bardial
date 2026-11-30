@@ -94,7 +94,7 @@ include __DIR__ . '/includes/header.php';
 <?php endif; ?>
 </td>
 <td class="text-end">
-<button type="button" class="btn btn-gold btn-sm" title="Generar lona para impresión" aria-label="Generar lona para impresión" data-bs-toggle="modal" data-bs-target="#lonaModal" data-id="<?php echo (int)$p['id']; ?>"><i class="bi bi-aspect-ratio me-1"></i> Generar lona</button>
+<button type="button" class="btn btn-gold btn-sm" title="Generar lona para impresión" aria-label="Generar lona para impresión" data-bs-toggle="modal" data-bs-target="#lonaModal" data-open-lona data-id="<?php echo (int)$p['id']; ?>"><i class="bi bi-aspect-ratio me-1"></i> Generar lona</button>
 </td>
 </tr>
 <?php endforeach; ?>

@@ -53,7 +53,7 @@
           <span class="legal-num" aria-hidden="true">05</span>
           <div>
             <h2>5. Más Información</h2>
-            <p>Para obtener más información sobre cómo manejamos sus datos, consulte nuestra <a class="legal-inline-link" href="privacy.php">Política de Privacidad</a>. Si tiene preguntas sobre nuestra política de cookies, contáctenos en <strong>info@bardialinmobiliaria.com</strong>.</p>
+            <p>Para obtener más información sobre cómo manejamos sus datos, consulte nuestra <a class="legal-inline-link" href="privacy.php">Política de Privacidad</a>. Si tiene preguntas sobre nuestra política de cookies, contáctenos en <strong><?php echo BARDIAL_EMAIL; ?></strong>.</p>
           </div>
         </section>
       </article>

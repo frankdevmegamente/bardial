@@ -50,7 +50,7 @@
           <span class="legal-num" aria-hidden="true">05</span>
           <div>
             <h2>5. Sus Derechos</h2>
-            <p>Usted tiene derecho a acceder, rectificar, eliminar y oponerse al procesamiento de sus datos personales. Para ejercer estos derechos, contáctenos en info@bardialinmobiliaria.com.</p>
+            <p>Usted tiene derecho a acceder, rectificar, eliminar y oponerse al procesamiento de sus datos personales. Para ejercer estos derechos, contáctenos en <?php echo BARDIAL_EMAIL; ?>.</p>
           </div>
         </section>
         <section class="legal-section reveal">
@@ -64,7 +64,7 @@
           <span class="legal-num" aria-hidden="true">07</span>
           <div>
             <h2>7. Contacto</h2>
-            <p>Para cualquier consulta sobre nuestra política de privacidad, puede contactarnos en <strong>info@bardialinmobiliaria.com</strong> o llamando al <strong>+34 952 000 000</strong>.</p>
+            <p>Para cualquier consulta sobre nuestra política de privacidad, puede contactarnos en <strong><?php echo BARDIAL_EMAIL; ?></strong> o llamando al <strong><?php echo BARDIAL_PHONE; ?></strong>.</p>
           </div>
         </section>
       </article>

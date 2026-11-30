@@ -59,18 +59,18 @@
         <div class="contact-panel rounded-2xl p-8 h-full">
           <h3 class="contact-panel-title !text-[24px]">Contacto Directo</h3>
           <div class="mt-8 space-y-6">
-            <a class="contact-detail" href="mailto:info@bardial.com">
+            <a class="contact-detail" href="<?php echo brandEmailHref(); ?>">
               <span class="contact-detail-icon"><span class="material-symbols-outlined">mail</span></span>
               <span>
                 <span class="contact-detail-label">Email</span>
-                <span class="contact-detail-value">info@bardial.com</span>
+                <span class="contact-detail-value"><?php echo BARDIAL_EMAIL; ?></span>
               </span>
             </a>
-            <a class="contact-detail" href="tel:+34900123456">
+            <a class="contact-detail" href="<?php echo brandPhoneHref(); ?>">
               <span class="contact-detail-icon"><span class="material-symbols-outlined">call</span></span>
               <span>
                 <span class="contact-detail-label">Teléfono Central</span>
-                <span class="contact-detail-value">+34 900 123 456</span>
+                <span class="contact-detail-value"><?php echo BARDIAL_PHONE; ?></span>
               </span>
             </a>
           </div>

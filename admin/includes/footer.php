@@ -5,7 +5,7 @@ Bardial Inmobiliaria &copy; <?php echo date('Y'); ?> — v2.0 · Panel de Admini
 </footer>
 </div><!-- .main-wrapper -->
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/vendor/bootstrap.bundle.min.js"></script>
 <script>
 function toggleSidebar() {
     document.getElementById('sidebar').classList.toggle('open');
