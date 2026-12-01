@@ -137,7 +137,7 @@ $lonaBrand = [
 </select>
 </div>
 </div>
-<div id="lonaSizeInfo" class="small text-muted mt-2" style="line-height:1.5;background:#f8fafc;border:1px solid #f1f3f5;border-radius:8px;padding:6px 10px;"></div>
+<div id="lonaSizeInfo" class="small mt-2 lona-size-info" style="line-height:1.5;border-radius:8px;padding:6px 10px;"></div>
 </div>
 
 <div id="lonaViewport" style="background:#eef0f3;overflow:auto;max-height:62vh;display:flex;justify-content:center;align-items:flex-start;padding:16px;">
@@ -212,7 +212,7 @@ $lonaBrand = [
   flex:0 0 136px;
   height:136px;
   padding:0 64px;
-  background:linear-gradient(90deg, rgba(176,138,71,.18) 0%, rgba(176,138,71,0) 25%, rgba(176,138,71,0) 75%, rgba(176,138,71,.18) 100%), var(--marino);
+  background:linear-gradient(180deg, rgba(176,138,71,.18) 0%, rgba(176,138,71,0) 100%), var(--marino);
   display:flex;
   align-items:center;
   justify-content:center;
@@ -243,7 +243,7 @@ $lonaBrand = [
   border-radius:280px 280px 20px 20px;
   background:linear-gradient(135deg,#27465f 0%,#102a43 55%,#091d30 100%);
 }
-.lona-photo img { width:100%; height:100%; object-fit:cover; display:block; }
+.lona-photo-inner { background-size:cover; background-position:center center; background-repeat:no-repeat; }
 .lona-photo-shade { position:absolute; inset:0; background:linear-gradient(0deg,rgba(7,24,39,.35) 0%,rgba(7,24,39,0) 45%,rgba(247,244,237,.05) 100%); }
 .lona-photo-placeholder {
   position:absolute; inset:0;
@@ -277,7 +277,7 @@ $lonaBrand = [
 .lona-foot {
   flex:0 0 170px; height:170px;
   padding:0 64px;
-  background:linear-gradient(90deg, rgba(176,138,71,.18) 0%, rgba(176,138,71,0) 25%, rgba(176,138,71,0) 75%, rgba(176,138,71,.18) 100%), var(--marino);
+  background:linear-gradient(180deg, rgba(176,138,71,.18) 0%, rgba(176,138,71,0) 100%), var(--marino);
   border-top:2px solid rgba(176,138,71,.35);
   display:flex; align-items:center; justify-content:space-between; gap:32px;
 }
@@ -309,17 +309,21 @@ $lonaBrand = [
 .lona-logo-overlay { display:none; }
 .lona--classic .lona-head { display:none; }
 .lona--classic .lona-body { display:grid; grid-template-columns:minmax(0,45%) minmax(0,55%); grid-template-rows:minmax(0,1fr); background:#fff; }
-.lona--classic .lona-photo { grid-column:2; grid-row:1; padding:40px 64px 40px 24px; min-height:0; }
-.lona--classic .lona-photo-inner { border-radius:20px; border:4px solid rgba(176,138,71,.35); box-shadow:0 16px 40px rgba(16,38,59,.12); }
+.lona--classic .lona-photo { grid-column:2; grid-row:1; padding:0; min-height:0; }
+.lona--classic .lona-photo-inner { border-radius:0; }
 .lona--classic .lona-photo-shade { display:none; }
-.lona--classic .lona-photo-fade { display:block; inset:0 auto 0 0; width:72px; background:linear-gradient(90deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,0) 100%); }
-.lona--classic .lona-info--classic { grid-column:1; grid-row:1; z-index:2; padding:calc(56px * var(--info-scale)) 40px calc(56px * var(--info-scale)) 64px; gap:calc(24px * var(--info-scale)); display:flex; flex-direction:column; justify-content:center; overflow:visible; background:transparent; }
-.lona--classic .lona-logo-overlay { display:flex; position:absolute; top:40px; left:64px; z-index:3; }
+.lona--classic .lona-photo-fade { display:none; }
+.lona--classic .lona-info--classic { grid-column:1; grid-row:1; z-index:3; padding:calc(56px * var(--info-scale)) 40px calc(56px * var(--info-scale)) 64px; gap:calc(24px * var(--info-scale)); display:flex; flex-direction:column; justify-content:center; overflow:visible; background-color:#fff; background-image:linear-gradient(90deg, rgba(176,138,71,.14) 0%, rgba(176,138,71,0) 40%); }
+.lona--classic .lona-logo-overlay { display:flex; position:absolute; top:40px; left:64px; z-index:4; }
 .lona--classic .lona-logo-overlay-img { height:110px; width:auto; display:block; }
 .lona--classic .lona-operation { color:var(--texto); font-size:calc(96px * var(--info-scale)); line-height:.92; }
 .lona--classic .lona-operation em { color:var(--dorado); }
 .lona--classic .lona-location { font-size:calc(52px * var(--info-scale)); }
 .lona--classic .lona-location.is-long { font-size:calc(44px * var(--info-scale)); }
+.lona--classic .lona-rings { z-index:1; pointer-events:none; }
+.lona--classic .lona-ring { border-color: rgba(176,138,71,.35); }
+.lona-rings--left .lona-ring--lg { right:auto; left:-150px; }
+.lona-rings--left .lona-ring--sm { right:auto; left:-70px; }
 
 /* Cuadrada / vertical */
 .lona.is-vertical .lona-head { flex:0 0 200px; height:200px; padding:0 80px; }
@@ -345,20 +349,32 @@ $lonaBrand = [
 .lona.is-vertical .lona-wa-badge { width:42px; height:42px; right:8px; bottom:8px; }
 .lona.is-vertical .lona-wa-badge .lona-wa-icon { width:34px; height:34px; }
 
-/* Classic: ajustes por formato */
-.lona--classic.is-vertical .lona-body { grid-template-columns:1fr; grid-template-rows:minmax(0,58fr) minmax(0,42fr); }
-.lona--classic.is-vertical .lona-photo { grid-column:1; grid-row:1; padding:48px 80px 24px; }
-.lona--classic.is-vertical .lona-photo-inner { border-radius:20px; }
-.lona--classic.is-vertical .lona-photo-fade { inset:0 auto 0 0; width:80px; background:linear-gradient(90deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,0) 100%); }
-.lona--classic.is-vertical .lona-info--classic { grid-column:1; grid-row:2; padding:calc(40px * var(--info-scale)) 80px calc(56px * var(--info-scale)); gap:calc(24px * var(--info-scale)); justify-content:flex-start; }
-.lona--classic.is-vertical .lona-logo-overlay { top:36px; left:80px; padding:0; background:none; backdrop-filter:none; border-radius:0; }
-.lona--classic.is-vertical .lona-logo-overlay-img { height:132px; }
-.lona--classic.is-vertical .lona-operation { font-size:calc(120px * var(--info-scale)); }
-.lona--classic.is-vertical .lona-location { font-size:calc(64px * var(--info-scale)); }
-.lona--classic.is-vertical .lona-location.is-long { font-size:calc(54px * var(--info-scale)); }
+/* Classic: ajustes por formato (imagen a la derecha también en vertical) */
+.lona--classic.is-vertical .lona-body { grid-template-columns:minmax(0,45%) minmax(0,55%); grid-template-rows:minmax(0,1fr); }
+.lona--classic.is-vertical .lona-photo { grid-column:2; grid-row:1; padding:0; }
+.lona--classic.is-vertical .lona-photo-inner { border-radius:0; }
+.lona--classic.is-vertical .lona-photo-fade { display:none; }
+.lona--classic.is-vertical .lona-info--classic { grid-column:1; grid-row:1; padding:calc(56px * var(--info-scale)) 40px calc(56px * var(--info-scale)) 64px; gap:calc(24px * var(--info-scale)); justify-content:center; overflow:visible; background-color:#fff; background-image:linear-gradient(90deg, rgba(176,138,71,.14) 0%, rgba(176,138,71,0) 40%); }
+.lona--classic.is-vertical .lona-logo-overlay { top:36px; left:64px; padding:0; background:none; backdrop-filter:none; border-radius:0; }
+.lona--classic.is-vertical .lona-logo-overlay-img { height:110px; }
+.lona--classic.is-vertical .lona-operation { font-size:calc(96px * var(--info-scale)); }
+.lona--classic.is-vertical .lona-location { font-size:calc(52px * var(--info-scale)); }
+.lona--classic.is-vertical .lona-location.is-long { font-size:calc(44px * var(--info-scale)); }
 
 /* Dark Luxury vertical: rectángulo */
 .lona--dark.is-vertical .lona-photo-inner { border-radius:0; }
+
+/* Info de tamaño de lona */
+.lona-size-info {
+  background: #f8fafc;
+  border: 1px solid #f1f3f5;
+  color: #6c757d;
+}
+:root[data-theme="dark"] .lona-size-info {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
 </style>
 
 <script src="../assets/vendor/qrcode.min.js"></script>
@@ -488,7 +504,7 @@ function lonaApplySize() {
             + ' &middot; <strong>' + exportW + ' × ' + exportH + ' px</strong> @ ' + dpi + ' DPI'
             + ' &middot; Lienzo base: ' + lonaBaseW + ' × ' + lonaBaseH + ' px';
         if (exportW > 3000 || exportH > 3000) {
-            info.innerHTML += ' <span class="text-warning"><i class="bi bi-exclamation-triangle ms-2"></i> Lona grande: la vista se ajustará automáticamente.</span>';
+            info.innerHTML += ' <span style="color:#b08a47"><i class="bi bi-exclamation-triangle ms-2"></i> Lona grande: la vista se ajustará automáticamente.</span>';
         }
     }
 }
@@ -520,7 +536,7 @@ function lonaRender(p) {
     var locHtml = lonaEscape(locFirst) + (locSecond ? '<br><em>' + lonaEscape(locSecond) + '</em>' : '');
 
     var photoHtml = p.img
-        ? '<img src="' + lonaEscape(p.img) + '" alt="' + lonaEscape('Foto de la propiedad en ' + p.location) + '" crossorigin="anonymous">'
+        ? ''
         : '<span class="lona-photo-placeholder">FOTO DE LA PROPIEDAD</span>';
 
     var waSvg = '<svg class="lona-wa-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
@@ -548,17 +564,18 @@ function lonaRender(p) {
     var body = '';
     if (lonaTemplate === 'classic') {
         body = '<main class="lona-body">' +
-            '<div class="lona-photo"><div class="lona-photo-inner">' + photoHtml + '<div class="lona-photo-shade"></div><div class="lona-photo-fade"></div></div></div>' +
+            '<div class="lona-photo"><div class="lona-photo-inner" style="' + (p.img ? 'background-image:url(' + lonaEscape(p.img) + ');' : '') + '">' + photoHtml + '<div class="lona-photo-shade"></div><div class="lona-photo-fade"></div></div></div>' +
             '<div class="lona-logo-overlay"><img class="lona-logo-overlay-img" src="../assets/images/logo.png" alt="' + lonaEscape(lonaBrand.name) + '" crossorigin="anonymous"></div>' +
             '<section class="lona-info lona-info--classic">' +
                 '<p class="lona-operation">' + opHtml + '</p>' +
                 '<h2 class="lona-location' + (loc.length > 28 ? ' is-long' : '') + '">' + locHtml + '</h2>' +
             '</section>' +
+            '<div class="lona-rings lona-rings--left"><i class="lona-ring lona-ring--lg"></i><i class="lona-ring lona-ring--sm"></i></div>' +
         '</main>';
     } else {
         body = '<main class="lona-body">' +
             '<div class="lona-rings"><i class="lona-ring lona-ring--lg"></i><i class="lona-ring lona-ring--sm"></i></div>' +
-            '<div class="lona-photo"><div class="lona-photo-inner">' + photoHtml + '<div class="lona-photo-shade"></div></div></div>' +
+            '<div class="lona-photo"><div class="lona-photo-inner" style="' + (p.img ? 'background-image:url(' + lonaEscape(p.img) + ');' : '') + '">' + photoHtml + '<div class="lona-photo-shade"></div></div></div>' +
             '<section class="lona-info">' +
                 '<p class="lona-operation">' + opHtml + '</p>' +
                 '<h2 class="lona-location' + (loc.length > 28 ? ' is-long' : '') + '">' + locHtml + '</h2>' +
